@@ -1,28 +1,28 @@
-import {getAirToGroundAngle, fractionalFill, Matchup} from './core';
+import {getAirToGroundAngle, randomRound, Matchup} from './core';
 
 describe('core utilities', () => {
-    describe('fractionalFill', () => {
-        it('returns a filled  array for good true and floor portion of the rate', () => {
-            const result = fractionalFill(true, 0.5, 0.25);
-            expect(result.length).toBe(1);
+    describe('randomRound', () => {
+        it('returns a number for good true and floor portion of the rate', () => {
+            const result = randomRound(true, 0.5, 0.25);
+            expect(result).toBe(1);
         });
 
         it('adds an extra reaction when the random value falls within the fractional remainder', () => {
-            const result = fractionalFill(false, 0.4, 0.25);
-            expect(result.length).toBe(2);
+            const result = randomRound(false, 0.4, 0.25);
+            expect(result).toBe(2);
         });
-        it('doesnt add  an extra reaction when the random value is outside the fractional remainder', () => {
-            const result = fractionalFill(false, 0.4, 1);
-            expect(result.length).toBe(2);
+        it('doesnt add an extra reaction when the random value is outside the fractional remainder', () => {
+            const result = randomRound(false, 0.4, 1);
+            expect(result).toBe(2);
         });
 
         it('applies the minimum reactivity value when adjusting the effective rate', () => {
-            const result = fractionalFill(true, 0.6, 0.25, 0.5, 0.9);
-            expect(result.length).toBe(0);
+            const result = randomRound(true, 0.6, 0.25, 0.5, 0.9);
+            expect(result).toBe(0);
         });
         it('does not multiply reactivities', () => {
-            const result = fractionalFill(true, 0.4, 0.25, 0.5, 0.5);
-            expect(result.length).toBe(1);
+            const result = randomRound(true, 0.4, 0.25, 0.5, 0.5);
+            expect(result).toBe(1);
         });
     });
 

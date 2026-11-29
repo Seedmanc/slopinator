@@ -3,19 +3,20 @@ import Phaser, {Scene} from 'phaser';
 import Player from "../models/Player";
 import Projectile from "../models/Projectile";
 import Enemy from "../models/Enemy";
-import {Dislike, Like} from "../models/Reaction";
+import Reaction, {Dislike, Like} from "../models/Reaction";
 import {AFFINITIES, TAffinity} from "../const/Affinity";
 import {RunStatsManager} from "../RunStatsManager";
 import Group = Phaser.Physics.Arcade.Group;
 import GameObjectWithBody = Phaser.Types.Physics.Arcade.GameObjectWithBody;
 import {Balance} from "../const/Balance";
-import {Pooled} from "../const/core";
+import {Pooled, randomRound} from "../const/core";
 
 export class Game extends Scene {
     player: Player;
-    enemies: Group;
     loadout: {maxBatch: number};
-    readonly groups = new Map<typeof Pooled[number], Phaser.Physics.Arcade.Group>();
+    groups = new Map<typeof Pooled[number], Phaser.Physics.Arcade.Group>();
+    private enemies: Group;
+    private statsMgr: RunStatsManager;
 
     constructor() {
         super('Game');
@@ -26,8 +27,8 @@ export class Game extends Scene {
         this.time.timeScale = Balance.Speed;
         this.tweens.timeScale = Balance.Speed;
         this.physics.world.timeScale = 1/Balance.Speed
+        this.statsMgr = new RunStatsManager();
 
-        RunStatsManager.start();
         Pooled.forEach(T => this.group(T));
         this.enemies = this.physics.add.group({
             allowGravity:  false,
@@ -86,10 +87,11 @@ export class Game extends Scene {
             }
         });
         this.physics.add.overlap(this.enemies, this.groups.get(Projectile), (enemy:Enemy, proj:Projectile) => {
-            if (enemy.hit(proj))
-                EventBus.emit('enemy:hit', [enemy.affinity, proj.affinity]);
+            const mismatchMul = enemy.hit(proj)
+            this.spawnReactions(mismatchMul, enemy,proj)
+            EventBus.emit('enemy:hit', [enemy.affinity, proj.affinity]);
             proj.disableBody(true, true);
-        })
+        }, (e: Enemy) => e.active)
     }
     private addControls() {
         this.input.keyboard.on('keydown-Q',()=>this.player.updateBatch(this.player.batchSize-1));
@@ -109,9 +111,24 @@ export class Game extends Scene {
         });
         EventBus.emit('scene:ready', this);
     }
+    private spawnReactions(failProb: number, src: Enemy, proj: Projectile) { //not sure is the the best way to extract the functionality from Enemy
+        const isGood = Phaser.Math.RND.frac() >= failProb;
+        const reactCnt = randomRound(isGood, Phaser.Math.RND.frac(), src.alertness, AFFINITIES[src.affinity]['reactivity'], AFFINITIES[proj.affinity]['reactivity'])
+        const type = isGood ? Like : Dislike;
+
+        for(let i=0; i<reactCnt; i++) {
+            this.time.delayedCall(Balance.ReactDelay * i, () => {
+                const reaction = <Reaction>this.groups.get(type).get()
+                if (!reaction && this.physics.world.drawDebug)
+                    console.warn(type, this.groups.get(type).countActive(), 'not enough');
+                reaction?.launch(src, this.player, 1 - i%2)
+            })
+        }
+    }
+
     changeScene(which: string = 'GameOver', lost) {
         EventBus.off('batch:change')
         EventBus.off('site:saturated')
-        this.scene.start(which, {...RunStatsManager.getRunSummary(), lost});
+        this.scene.start(which, {...this.statsMgr.getRunSummary(), lost});
     }
 }

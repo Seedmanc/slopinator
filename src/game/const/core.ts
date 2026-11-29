@@ -2,18 +2,18 @@ import Phaser from "phaser";
 import {AFFINITIES, TAffinity} from "./Affinity";
 import Projectile from "../models/Projectile";
 import {Dislike, Like} from "../models/Reaction";
+import {Balance} from "./Balance";
 
 export const Pooled = [Projectile, Dislike, Like];
 
-export const fractionalFill = (good: boolean, random: number, alertness: number, ownReactivity = 1, projReactivity = 1): any[] => {
-    const reactions = []; const baseRate = 1.25;
-    let  adjusted = (baseRate + (good ? -1 : 1) * alertness);
+export const randomRound = (good: boolean, random: number, alertness: number, ownReactivity = 1, projReactivity = 1): number => {
+    let adjusted = (Balance.BaseReactRate + (good ? -1 : 1) * alertness);
     adjusted *= Math.min(ownReactivity,projReactivity)
-    reactions.length = Math.max(0, Math.floor(adjusted))
-    if (random <= adjusted - reactions.length) {
-        reactions.length++
+    let reactionCount = Math.max(0, Math.floor(adjusted))
+    if (random <= adjusted - reactionCount) {
+        reactionCount++
     }
-    return reactions.fill(0);
+    return reactionCount;
 }
 
 export function getAirToGroundAngle({x,y}, tx,ty, speed, gravity, tol) {

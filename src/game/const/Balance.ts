@@ -5,5 +5,6 @@ export const Balance = {
     DmgKickback: 16,
     AmmoSwitchDelay: 1000,
     ReactDelay: 250,
-    ProjSpeed: 500
+    ProjSpeed: 500,
+    BaseReactRate: 1.25
 }
