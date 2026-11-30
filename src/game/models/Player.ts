@@ -16,6 +16,7 @@ import {Dislike, Like} from "./Reaction";
 import {Balance} from "../const/Balance";
 import RoundTo = Phaser.Math.RoundTo;
 import Clamp = Phaser.Math.Clamp;
+import Vector2Like = Phaser.Types.Math.Vector2Like;
 
 export default class Player extends Phaser.GameObjects.Container {
     batchSize = 1;
@@ -147,7 +148,7 @@ export default class Player extends Phaser.GameObjects.Container {
             EventBus.emit('score:up', reaction.BaseDmg)
     }
 
-    private updateAim(ptr) {
+    private updateAim(ptr:Vector2Like) {
         let targetAngle = Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(this.x, this.y, ptr.x, ptr.y));
         if (targetAngle > 0) {
             targetAngle = targetAngle > 90 ? -180 : 0;

@@ -3,7 +3,7 @@ import Player from "../models/Player";
 import {AFFINITIES, TAffinity} from "../const/Affinity";
 import {Balance} from "../const/Balance";
 
-export default abstract class SwitchingState implements IState {
+export default abstract class SwitchingState implements IState<Player> {
     static onUpdate(this: Player) {}
     static onEnter(plr: Player, nextAmmo: TAffinity) {
         plr._cooldown.setVisible(true)

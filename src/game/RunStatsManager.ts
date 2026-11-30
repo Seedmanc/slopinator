@@ -10,7 +10,7 @@ export class RunStatsManager {
 
     constructor() {
         this.destroy();
-        EventBus.on('player:fire', (amt=1)=> {console.log('fire')
+        EventBus.on('player:fire', (amt=1)=> {
             this.shotsFired += amt;
         })
         EventBus.on('enemy:hit', ([enemy, proj])=> {

@@ -42,7 +42,7 @@ export default abstract class Reaction extends Phaser.GameObjects.Text {
 export class Like extends Reaction {
     protected readonly bgColor = 'lime'
     protected speed = 350;
-    constructor(scene, x: number, y: number) {
+    constructor(scene:Game, x: number, y: number) {
         super(scene, x, y, 'like')
         this.body.setCircle(this.body.radius+1)
         this.body.setOffset(2,-1)
@@ -59,7 +59,7 @@ export class Dislike extends Reaction {
     protected readonly bgColor = 'magenta'
     protected speed = 350;
 
-    constructor(scene, x: number, y: number) {
+    constructor(scene:Game, x: number, y: number) {
         super(scene, x, y, 'dislike')
         this.body.setCircle(this.body.radius-1)
         this.body.setOffset(4,0)

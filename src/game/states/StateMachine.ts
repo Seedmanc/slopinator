@@ -1,9 +1,9 @@
 import GameObjectWithBody = Phaser.Types.Physics.Arcade.GameObjectWithBody;
 
-export interface IState
+export interface IState<T extends GameObjectWithBody>
 {
 	name?: string|number
-	onEnter?: (...args ) => void
+	onEnter?: (_:T, ...args ) => void
 	onUpdate?: (args?) => void
 	onExit?: (args?) => void
 	final?: boolean;
@@ -15,10 +15,10 @@ export default class StateMachine<T extends GameObjectWithBody>
 {
 	private id = (++idCount).toString()
 	private context: T
-	private states = new Map<string|number, IState>()
+	private states = new Map<string|number, IState<T>>()
 
-	previousState?: IState
-	private currentState!: IState
+	previousState?: IState<T>
+	private currentState!: IState<T>
 	private isChangingState = false
 	private changeStateQueue: { name:string|number, payload?:any }[] = []
 
@@ -31,7 +31,7 @@ export default class StateMachine<T extends GameObjectWithBody>
 		return this.currentState?.name == name
 	}
 
-	addState(name: string|number, config?: IState)	{
+	addState(name: string|number, config?: IState<T>)	{
 		const context = this.context
 
 		this.states.set(name, {

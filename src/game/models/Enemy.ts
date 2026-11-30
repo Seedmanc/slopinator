@@ -21,6 +21,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
 
     constructor(public scene: Game, x: number, y: number, affinity: TAffinity) {
         super(scene, x, y)
+        this.setDepth(1)
         this.affinity = affinity;
         this.width = scene.textures.get(this.Texture).get().width;
         this.height = scene.textures.get(this.Texture).get().height;

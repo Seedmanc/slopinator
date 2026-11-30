@@ -17,7 +17,7 @@ export class AppComponent implements OnDestroy
 {
     public spritePosition = { x: 0, y: 0 };
     public canMoveSprite = false;
-    public batchSize;
+    public batchSize: number;
     loadout = {maxBatch: 4}
     phaserRef = viewChild.required(PhaserGame);
 

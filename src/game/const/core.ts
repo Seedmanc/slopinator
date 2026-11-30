@@ -5,6 +5,7 @@ import {Dislike, Like} from "../models/Reaction";
 import {Balance} from "./Balance";
 
 export const Pooled = [Projectile, Dislike, Like];
+export type TPooled = typeof Pooled[number];
 
 export const randomRound = (good: boolean, random: number, alertness: number, ownReactivity = 1, projReactivity = 1): number => {
     let adjusted = (Balance.BaseReactRate + (good ? -1 : 1) * alertness);

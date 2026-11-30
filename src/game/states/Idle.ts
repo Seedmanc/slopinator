@@ -3,7 +3,7 @@ import Player from "../models/Player";
 import {AFFINITIES} from "../const/Affinity";
 import Projectile from "../models/Projectile";
 
-export default abstract class IdleState implements IState {
+export default abstract class IdleState implements IState<Player> {
     static onUpdate(this: Player) {
         if (this.scene.input.activePointer.leftButtonDown() &&
             this.scene.time.now >= this._nextFireAt) {
@@ -17,7 +17,7 @@ export default abstract class IdleState implements IState {
     static onEnter(plr: Player) {
         plr._eightDirection.setSpeed(plr._defaultSpeed)
         plr._cooldown.setVisible(false);
-        plr.scene.input.keyboard.on ('keydown', e => {
+        plr.scene.input.keyboard.on('keydown', e => {
             let index = parseInt(e.key)-1;
             if (!isNaN(index) && 0<= index && index <= (AFFINITIES.length-1) && index != plr._ammoIndex)
                 plr.stateMachine.setState('S.Switching', index )

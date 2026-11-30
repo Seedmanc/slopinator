@@ -9,12 +9,12 @@ import {RunStatsManager} from "../RunStatsManager";
 import Group = Phaser.Physics.Arcade.Group;
 import GameObjectWithBody = Phaser.Types.Physics.Arcade.GameObjectWithBody;
 import {Balance} from "../const/Balance";
-import {Pooled, randomRound} from "../const/core";
+import {Pooled, randomRound, TPooled} from "../const/core";
 
 export class Game extends Scene {
     player: Player;
     loadout: {maxBatch: number};
-    groups = new Map<typeof Pooled[number], Phaser.Physics.Arcade.Group>();
+    groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     private enemies: Group;
     private statsMgr: RunStatsManager;
 
@@ -48,7 +48,7 @@ export class Game extends Scene {
         this.player.update()
     }
 
-    private group<T extends GameObjectWithBody>(type) {
+    private group<T extends GameObjectWithBody>(type:TPooled) {
         const group = this.physics.add.group({
             allowGravity:  true,
             classType: type,
@@ -96,7 +96,7 @@ export class Game extends Scene {
     private addControls() {
         this.input.keyboard.on('keydown-Q',()=>this.player.updateBatch(this.player.batchSize-1));
         this.input.keyboard.on('keydown-E',()=>this.player.updateBatch(this.player.batchSize+1));
-        this.input.on('wheel', (_, __, ___, deltaY) =>  this.player.updateBatch(this.player.batchSize-Math.sign(deltaY)));
+        this.input.on('wheel', (_, __, ___, deltaY:number) =>  this.player.updateBatch(this.player.batchSize-Math.sign(deltaY)));
     }
     private addEvents() {
         EventBus.on('batch:change', this.player.updateBatch, this.player);
@@ -126,7 +126,7 @@ export class Game extends Scene {
         }
     }
 
-    changeScene(which: string = 'GameOver', lost) {
+    changeScene(which: string = 'GameOver', lost: boolean) {
         EventBus.off('batch:change')
         EventBus.off('site:saturated')
         this.scene.start(which, {...this.statsMgr.getRunSummary(), lost});
