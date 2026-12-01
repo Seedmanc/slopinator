@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { EventBus } from '../game/EventBus';
 import Phaser from "phaser";
 import {FormsModule} from "@angular/forms";
+import {Balance} from "../game/const/Balance";
 
 @Component({
     selector: 'app-root',
@@ -29,6 +30,7 @@ export class AppComponent implements OnDestroy
         EventBus.on('batch:updated', (size) => {
             this.batchSize = size;
         });
+        this.loadout.maxBatch = Math.min(this.loadout.maxBatch, Balance.MaxBatchSize)
     }
 
     public changeScene()

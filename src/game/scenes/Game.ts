@@ -52,7 +52,7 @@ export class Game extends Scene {
         const group = this.physics.add.group({
             allowGravity:  true,
             classType: type,
-            maxSize: 16,
+            maxSize: Balance.ProjPoolSize,
             collideWorldBounds: true
         });
         this.groups.set(type, group);

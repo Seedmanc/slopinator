@@ -67,17 +67,18 @@ export default class StateMachine<T extends GameObjectWithBody>
 
 		if (this.context.scene.physics.world.drawDebug)
 			console.log(`[StateMachine (${this.id})] change from ${this.currentState?.name} to ${name}`)
+       try {
+            if (this.currentState && this.currentState.onExit)
+                this.currentState.onExit(this.context)
 
-		if (this.currentState && this.currentState.onExit)
-			this.currentState.onExit(this.context)
+            this.previousState = this.currentState
+            this.currentState = this.states.get(name);
 
-		this.previousState = this.currentState
-		this.currentState = this.states.get(name);
-
-		if (this.currentState.onEnter)
-			this.currentState.onEnter(this.context, payload)
-
-		this.isChangingState = false
+            if (this.currentState.onEnter)
+                this.currentState.onEnter(this.context, payload)
+        } finally {
+           this.isChangingState = false
+       }
 	}
 
 	update(...args)	{

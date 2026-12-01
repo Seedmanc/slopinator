@@ -11,7 +11,7 @@ import LineProgressCanvasPlugin from 'phaser4-rex-plugins/plugins/lineprogressca
 
 // Find out more information about the Game Config at:
 // https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
-export const config: Phaser.Types.Core.GameConfig = {
+export const Config: Phaser.Types.Core.GameConfig = {
     type: AUTO,
     width: 1000,
     height: 1000,
@@ -55,7 +55,7 @@ export const config: Phaser.Types.Core.GameConfig = {
 };
 
 const StartGame = (parent: string, loadout) => {
-    const game = new Game({ ...config, parent}) ;
+    const game = new Game({ ...Config, parent}) ;
     game.registry.set('loadout', loadout)
     return game;
 }

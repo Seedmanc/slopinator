@@ -6,5 +6,7 @@ export const Balance = {
     AmmoSwitchDelay: 1000,
     ReactDelay: 250,
     ProjSpeed: 500,
-    BaseReactRate: 1.25
+    BaseReactRate: 1.25,
+    ProjPoolSize: 16,
+    MaxBatchSize: 4
 }
