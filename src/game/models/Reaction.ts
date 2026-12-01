@@ -69,10 +69,6 @@ export class Dislike extends Reaction {
         this.enableBody(src)
         this.body.setGravityY(this.gravity)
         const {angles,speed}  = getAirToGroundAngle(src, x,y, this.speed, this.body.gravity.y, this.scene.player.body.halfWidth)
-        let angle = angles[high];
-        const maxH = speed**2 * Math.sin(angle)**2/(2*this.gravity) //if high angle would have hit the top border
-        if (maxH >= this.body.position.y)       // use low angle instead
-            angle = angles[0]
-        this.scene.physics.velocityFromAngle(Phaser.Math.RadToDeg(angle), speed, this.body.velocity);
+        this.scene.physics.velocityFromAngle(Phaser.Math.RadToDeg(angles[high]), speed, this.body.velocity);
     }
 }

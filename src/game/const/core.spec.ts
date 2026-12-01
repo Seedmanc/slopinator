@@ -65,6 +65,11 @@ describe('core utilities', () => {
             expect(result.speed).toBeLessThan(350);
             expect(result.speed).toBeGreaterThanOrEqual(350 * 0.66);
         });
+
+        it('avoids hitting the top border with high angle', () => {
+            const result = getAirToGroundAngle({ x: 0, y: 60 }, 370, 460, 350, 1000, 10);
+            expect(result.angles[0]).toBe(result.angles[1]);
+        });
     });
 
     describe('matchup', () => {

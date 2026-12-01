@@ -32,6 +32,8 @@ export function getAirToGroundAngle({x,y}, tx,ty, speed, gravity, tol) {
         Math.PI : 0;
     const lowAngle =-Math.atan((v2 - sqrtRoot) / gx) + offset;
     let highAngle = -Math.atan((v2 + sqrtRoot) / gx) + offset;
+    if (speed**2 * Math.sin(highAngle)**2/(2*gravity)+ 10 >= y ) // would've hit top border
+        highAngle = lowAngle
     return {angles:[lowAngle, highAngle], speed};
 }
 

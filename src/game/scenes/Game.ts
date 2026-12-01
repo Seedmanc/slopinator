@@ -121,7 +121,7 @@ export class Game extends Scene {
                 const reaction = <Reaction>this.groups.get(type).get()
                 if (!reaction && this.physics.world.drawDebug)
                     console.warn(type, this.groups.get(type).countActive(), 'not enough');
-                reaction?.launch(src, this.player, 1 - i%2)
+                reaction?.launch(src.body.center, this.player.body.center, 1 - i%2)
             })
         }
     }
