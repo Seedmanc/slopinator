@@ -1,4 +1,4 @@
-import {EventBus} from '../EventBus';
+import {EventBus, SubBag} from '../EventBus';
 import Phaser, {Scene} from 'phaser';
 import Player from "../models/Player";
 import Projectile from "../models/Projectile";
@@ -17,6 +17,7 @@ export class Game extends Scene {
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     private enemies: Group;
     private statsMgr: RunStatsManager;
+    private subs: SubBag;
 
     constructor() {
         super('Game');
@@ -28,6 +29,7 @@ export class Game extends Scene {
         this.tweens.timeScale = Balance.Speed;
         this.physics.world.timeScale = 1/Balance.Speed
         this.statsMgr = new RunStatsManager();
+        this.subs = new SubBag()
 
         Pooled.forEach(T => this.group(T));
         this.enemies = this.physics.add.group({
@@ -99,8 +101,8 @@ export class Game extends Scene {
         this.input.on('wheel', (_, __, ___, deltaY:number) =>  this.player.updateBatch(this.player.batchSize-Math.sign(deltaY)));
     }
     private addEvents() {
-        EventBus.on('batch:change', this.player.updateBatch, this.player);
-        EventBus.on('site:saturated', () => {
+        this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
+        this.subs.on(EventBus,'site:saturated', () => {
             if (this.enemies.countActive() == 0) {
                 this.scene.pause()
                 window.setTimeout( () =>{  //can't use scene.time because it's paused
@@ -110,6 +112,11 @@ export class Game extends Scene {
             }
         });
         EventBus.emit('scene:ready', this);
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.statsMgr.destroy()
+            this.subs.clear()
+        });
     }
     private spawnReactions(failProb: number, src: Enemy, proj: Projectile) { //not sure is the the best way to extract the functionality from Enemy
         const isGood = Phaser.Math.RND.frac() >= failProb;
@@ -127,8 +134,6 @@ export class Game extends Scene {
     }
 
     changeScene(which: string = 'GameOver', lost: boolean) {
-        EventBus.off('batch:change')
-        EventBus.off('site:saturated')
         this.scene.start(which, {...this.statsMgr.getRunSummary(), lost});
     }
 }

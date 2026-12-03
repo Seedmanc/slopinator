@@ -132,3 +132,6 @@ Each slice should be played and evaluated before starting the next — the goal 
 - **Persistence** — how upgrades, unlocks, and run history are saved (local storage), not yet decided.
 - More references to memes and online jargon wherever possible, especially 4chan-style.
 - **Difficulty choice** In the beginning select from 3 difficulty levels named after years: 2022 as easy, only SD1.5 era models available, fast fire rate, 2024 medium with SDXL and slower shooting, 2026 is hard mode with Flux 2 models and slow charged shots requiring good aim instead of "spray and pray", higher alertness rise representing current backlash against AI online. Rename upgrades accordingly so Flash attention versions correspond to ones available at the time.
+- Add random events: every once in a while anime or realism becomes trending, doubling the rewards from associated sites, changing the behaviour of generic sites to that of trending theme (but w/o doubling).
+- Add site subtypes unrelated to affinity, such as dead forum with low reactivity, etc. (need to think of more ideas).
+- Should add charged attacks for player during regular run, but make them fit into lore. Maybe add a filling hype meter for ratio strike when player collects many likes in a row without being hit by a dislike.

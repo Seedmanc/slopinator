@@ -19,3 +19,12 @@ type GameEvents = {
     "player:fire": number;
     "enemy:hit": [enemy:TAffinity, proj:TAffinity];
 };
+
+export class SubBag {
+    private offs: Array<() => void> = [];
+    on<K extends keyof GameEvents>(emitter: EvtEmitter, event: K, fn: Function|any, ctx?: any) {
+        emitter.on(event, fn, ctx);
+        this.offs.push(() => emitter.off(event, fn, ctx));
+    }
+    clear() { this.offs.forEach(f => f()); this.offs = []; }
+}

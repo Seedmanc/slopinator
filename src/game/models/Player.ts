@@ -62,7 +62,6 @@ export default class Player extends Phaser.GameObjects.Container {
         scene.physics.add.existing(this);
         this.body.setCollideWorldBounds(true);
         scene.input.on('pointermove', this.updateAim, this);
-        scene.input.on('pointerdown', this.updateAim, this);
         this.#cursorKeys = scene.input.keyboard.addKeys({
             up: 'W', down: 'S', left: 'A', right: 'D'
         });

@@ -1,4 +1,4 @@
-import {EventBus} from "./EventBus";
+import {EventBus, SubBag} from "./EventBus";
 import Phaser from "phaser";
 
 export type RunSummary = {accuracy: number, score: number, lost?: boolean}
@@ -7,16 +7,17 @@ export class RunStatsManager {
     private shotsFired = 0;
     private shotsLanded = 0;
     private score = 0;
+    private subs: SubBag;
 
     constructor() {
-        this.destroy();
-        EventBus.on('player:fire', (amt=1)=> {
+        this.subs = new SubBag()
+        this.subs.on(EventBus,'player:fire', (amt=1)=> {
             this.shotsFired += amt;
         })
-        EventBus.on('enemy:hit', ([enemy, proj])=> {
+        this.subs.on(EventBus,'enemy:hit', ([enemy, proj])=> {
             this.shotsLanded++;
         })
-        EventBus.on('score:up', (base)=> {
+        this.subs.on(EventBus,'score:up', (base)=> {
             this.score+=base*10;
         })
     }
@@ -26,9 +27,7 @@ export class RunStatsManager {
     }
 
     destroy() {
-        EventBus.off('player:fire')
-        EventBus.off('enemy:hit')
-        EventBus.off('score:up')
+        this.subs.clear()
     }
 
     getRunSummary(): RunSummary {

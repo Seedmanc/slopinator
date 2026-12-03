@@ -9,32 +9,23 @@ import {Balance} from "../game/const/Balance";
 
 @Component({
     selector: 'app-root',
-    standalone: true,
     imports: [CommonModule, PhaserGame, FormsModule],
     templateUrl: './app.component.html',
     styleUrl: './app.component.css'
 })
-export class AppComponent implements OnDestroy
-{
-    public spritePosition = { x: 0, y: 0 };
-    public canMoveSprite = false;
+export class AppComponent implements OnDestroy {
     public batchSize: number;
     loadout = {maxBatch: 4}
     phaserRef = viewChild.required(PhaserGame);
 
-    constructor()
-    {
-        EventBus.on('scene:ready', (scene: Phaser.Scene) => {
-            this.canMoveSprite = scene.scene.key !== 'MainMenu';
-        });
+    constructor() {
         EventBus.on('batch:updated', (size) => {
             this.batchSize = size;
         });
         this.loadout.maxBatch = Math.min(this.loadout.maxBatch, Balance.MaxBatchSize)
     }
 
-    public changeScene()
-    {
+    changeScene() {
         const scene = this.phaserRef().scene;
         if (scene) {
             scene['changeScene']();
