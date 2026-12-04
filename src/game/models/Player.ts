@@ -127,8 +127,8 @@ export default class Player extends Phaser.GameObjects.Container {
 
     disliked(reaction: Dislike) {
         this.hp -= reaction.BaseDmg;
-        this.#hpView.setValue(this.hp);
         this.hp = Clamp(RoundTo(this.hp, -3), 0, 1)
+        this.#hpView.setValue(this.hp);
         this.body.acceleration.copy(reaction.body.velocity).scale(Balance.DmgKickback)
         this.scene.time.delayedCall(Balance.DmgKickback*10,() =>{
             this.body.setAcceleration(0)
@@ -141,8 +141,8 @@ export default class Player extends Phaser.GameObjects.Container {
     liked(reaction:Like) {
         if (this.hp<1) {
             this.hp += reaction.BaseDmg;
-            this.#hpView.setValue(this.hp);
             this.hp = Clamp(RoundTo(this.hp, -3), 0, 1)
+            this.#hpView.setValue(this.hp);
         } else
             EventBus.emit('score:up', reaction.BaseDmg)
     }

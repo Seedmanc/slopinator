@@ -17,10 +17,14 @@ export class AppComponent implements OnDestroy {
     public batchSize: number;
     loadout = {maxBatch: 4}
     phaserRef = viewChild.required(PhaserGame);
+    debug: boolean;
 
     constructor() {
         EventBus.on('batch:updated', (size) => {
             this.batchSize = size;
+        });
+        EventBus.on('scene:ready', () => {
+           this.debug = this.phaserRef().game.config.physics.arcade.debug
         });
         this.loadout.maxBatch = Math.min(this.loadout.maxBatch, Balance.MaxBatchSize)
     }

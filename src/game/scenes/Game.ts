@@ -118,7 +118,7 @@ export class Game extends Scene {
             this.subs.clear()
         });
     }
-    private spawnReactions(failProb: number, src: Enemy, proj: Projectile) { //not sure is the the best way to extract the functionality from Enemy
+    private spawnReactions(failProb: number, src: Enemy, proj: Projectile) {
         const isGood = Phaser.Math.RND.frac() >= failProb;
         const reactCnt = randomRound(isGood, Phaser.Math.RND.frac(), src.alertness, AFFINITIES[src.affinity]['reactivity'], AFFINITIES[proj.affinity]['reactivity'])
         const type = isGood ? Like : Dislike;
