@@ -20,14 +20,14 @@ import Vector2Like = Phaser.Types.Math.Vector2Like;
 
 export default class Player extends Phaser.GameObjects.Container {
     batchSize = 1;
-    body : Phaser.Physics.Arcade.Body;
+    body: Phaser.Physics.Arcade.Body;
     stateMachine: StateMachine<Player>
     hp = 1;
 
-    readonly #barrel: Phaser.GameObjects.Image;
-    readonly #sprite: Phaser.GameObjects.Image;
-    readonly #batchPreview: Phaser.GameObjects.Container;
-    readonly #hpView: LineProgressCanvas
+    #barrel: Phaser.GameObjects.Image;
+    #sprite: Phaser.GameObjects.Image;
+    #batchPreview: Phaser.GameObjects.Container;
+    #hpView: LineProgressCanvas
     readonly #cursorKeys;
     _eightDirection: EightDirection;
     _fireDelayMs = 1000/Balance.FireRate;
@@ -39,27 +39,12 @@ export default class Player extends Phaser.GameObjects.Container {
         return AFFINITIES[this._ammoIndex];
     }
 
-    constructor(public scene: Game , x: number, y: number) {
+    constructor(public scene: Game, x: number, y: number) {
         super(scene, x, y)
         this.width = scene.textures.get(K.Player).get().width;
         this.height = scene.textures.get(K.Player).get().height;
 
-        this.#barrel = scene.add.image(0, 0,  K.Barrel).setOrigin(0, 0.5).setAngle(-90);
-        this.#sprite = scene.add.image(0, 0,  K.Player)
-        this.add(this.#sprite)
-        this.add(this.#barrel)
-
-        this.#batchPreview = scene.add.container(0, 0);
-        this.add(this.#batchPreview);
-        this.updateBatch()
-
-        this.#hpView = scene.add['rexLineProgressCanvas'](0, 20, this.width, 9, 'blue', this.hp, {
-            trackColor: '#000000', trackStrokeColor: 'cyan', valuechangeCallback:null //valuechangeCallback is useless but w/o it I get TS2345
-        });
-        this.add(this.#hpView)
-
-        scene.add.existing(this);
-        scene.physics.add.existing(this);
+        this.addParts(scene)
         this.body.setCollideWorldBounds(true);
         scene.input.on('pointermove', this.updateAim, this);
         this.#cursorKeys = scene.input.keyboard.addKeys({
@@ -68,14 +53,6 @@ export default class Player extends Phaser.GameObjects.Container {
         this._eightDirection = (<EightDirectionPlugin>scene.plugins.get('rexEightDirection'))
             .add(this, { cursorKeys: this.#cursorKeys, speed: this._defaultSpeed});
 
-        this._cooldown = this.scene.add['rexCircularProgressCanvas']({
-            x: 0, y: 0,
-            radius: scene.textures.get(K.Player).get().width,
-            trackColor: 'red', barColor: 'lime',
-            anticlockwise: true, startAngle: 0,
-            valuechangeCallback:null // useless but otherwise TS2769: No overload matches this call.
-        })
-        this.add(this._cooldown);
 
         this.addStates();
     }
@@ -145,6 +122,33 @@ export default class Player extends Phaser.GameObjects.Container {
             this.#hpView.setValue(this.hp);
         } else
             EventBus.emit('score:up', reaction.BaseDmg)
+    }
+
+    private addParts(scene: Game) {
+        this.#barrel = scene.add.image(0, 0,  K.Barrel).setOrigin(0, 0.5).setAngle(-90);
+        this.#sprite = scene.add.image(0, 0,  K.Player)
+        this.add(this.#sprite)
+        this.add(this.#barrel)
+
+        this.#batchPreview = scene.add.container(0, 0);
+        this.add(this.#batchPreview);
+        this.updateBatch()
+
+        this.#hpView = scene.add['rexLineProgressCanvas'](0, 20, this.width, 9, 'blue', this.hp, {
+            trackColor: '#000000', trackStrokeColor: 'cyan', valuechangeCallback:null //valuechangeCallback is useless but w/o it I get TS2345
+        });
+        this.add(this.#hpView)
+
+        this._cooldown = this.scene.add['rexCircularProgressCanvas']({
+            x: 0, y: 0,
+            radius: scene.textures.get(K.Player).get().width,
+            anticlockwise: true, startAngle: 0,
+            valuechangeCallback:null // useless but otherwise TS2769: No overload matches this call.
+        })
+        this.add(this._cooldown);
+
+        scene.add.existing(this);
+        scene.physics.add.existing(this);
     }
 
     private updateAim(ptr:Vector2Like) {

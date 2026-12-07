@@ -10,11 +10,13 @@ import Group = Phaser.Physics.Arcade.Group;
 import GameObjectWithBody = Phaser.Types.Physics.Arcade.GameObjectWithBody;
 import {Balance} from "../const/Balance";
 import {Pooled, randomRound, TPooled} from "../const/core";
+import Shield from "../models/Shield";
 
 export class Game extends Scene {
     player: Player;
     loadout: {maxBatch: number};
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
+    shields: Group;
     private enemies: Group;
     private statsMgr: RunStatsManager;
     private subs: SubBag;
@@ -37,6 +39,12 @@ export class Game extends Scene {
             classType: Enemy,
             maxSize: 3,
             collideWorldBounds: true
+        });
+        this.shields = this.physics.add.group({
+            allowGravity:  false,
+            classType: Shield,
+            maxSize: this.enemies.maxSize,
+            collideWorldBounds: false
         });
 
         this.buildLevel()
@@ -63,7 +71,10 @@ export class Game extends Scene {
     private buildLevel() {
         this.player = new Player(this, this.scale.width / 2, this.scale.height * 0.75);
         AFFINITIES.forEach((_,i:TAffinity) => {
-            this.enemies.add(new Enemy(this, this.scale.width/4*(i+1), this.scale.height*0.25, i))
+            const enemy = new Enemy(this, this.scale.width/4*(i+1), this.scale.height*0.25, i)
+            this.enemies.add(enemy);
+            if (Phaser.Math.RND.frac()<= 0.33)
+                enemy.addShield()
         })
 
         const playerZone = this.add.zone(0, 0, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
@@ -94,6 +105,11 @@ export class Game extends Scene {
             EventBus.emit('enemy:hit', [enemy.affinity, proj.affinity]);
             proj.disableBody(true, true);
         }, (e: Enemy) => e.active)
+
+        this.physics.add.overlap(this.shields, this.groups.get(Projectile), (shield:Shield, proj:Projectile) => {
+            shield.hit(proj)
+            proj.disableBody(true, true);
+        }, (s: Shield, p: Projectile) => s.absorbs(p))
     }
     private addControls() {
         this.input.keyboard.on('keydown-Q',()=>this.player.updateBatch(this.player.batchSize-1));

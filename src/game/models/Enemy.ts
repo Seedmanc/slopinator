@@ -7,11 +7,12 @@ import LineProgressCanvas = UIPlugin.LineProgressCanvas;
 import {AFFINITIES, TAffinity} from "../const/Affinity";
 import {EventBus} from "../EventBus";
 import {Matchup} from "../const/core";
+import Shield from "./Shield";
 
 export default class Enemy extends Phaser.GameObjects.Container {
     body : Phaser.Physics.Arcade.Body;
     affinity: TAffinity;
-
+    shield: Shield;
     alertness: number = 0;
     private saturation: number = 0;
     private readonly satView: LineProgressCanvas;
@@ -45,20 +46,42 @@ export default class Enemy extends Phaser.GameObjects.Container {
 
     hit(proj: Projectile): number {
         const matchup = Matchup(this.affinity, proj.affinity, proj.damage)
-        this.saturation += matchup.satDelta;   //0 to 0.2
-        this.saturation = Phaser.Math.Clamp(Phaser.Math.RoundTo(this.saturation,-3), 0,1)
-        this.satView.setValue(this.saturation)
 
-        this.alertness += matchup.alertDelta; // 0 to 0.18
-        this.alertness = Phaser.Math.Clamp(Phaser.Math.RoundTo(this.alertness,-3), 0,1)
-        this.alertView.setValue(this.alertness)
+        this.setAlertness(this.alertness + matchup.alertDelta)
+        this.setSaturation(this.saturation + matchup.satDelta)
 
         if (this.saturation >= 1) {
             this.setActive(false)
             this.body.setEnable(false)
             this.setAlpha(0.5)
             EventBus.emit('site:saturated', this.alertness)
-        }
+        } else if (this.alertness >= 1 && !this.shield)
+            this.addShield(3)
         return matchup.mismatchMul;
+    }
+
+    setSaturation(value: number) {
+        this.saturation = value;
+        this.saturation = Phaser.Math.Clamp(Phaser.Math.RoundTo(this.saturation,-3), 0,1)
+        this.satView.setValue(this.saturation)
+    }
+    setAlertness(value: number) {
+        this.alertness = value;
+        this.alertness = Phaser.Math.Clamp(Phaser.Math.RoundTo(this.alertness,-3), 0,1)
+        this.alertView.setValue(this.alertness)
+    }
+
+    hitShield(proj: Projectile) {
+        this.setAlertness(this.alertness + proj.damage * 3);
+    }
+
+    addShield(sectors?: number) {
+        this.setAlertness(0)
+        this.alertView.trackStrokeColor = 'red';
+        this.alertView.barColor = 'red';
+
+        this.shield = new Shield(this.scene, this.height, sectors, this)
+        this.scene.shields.add(this.shield)
+        this.add(this.shield)
     }
 }
