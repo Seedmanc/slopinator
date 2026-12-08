@@ -14,6 +14,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
     affinity: TAffinity;
     shield: Shield;
     alertness: number = 0;
+    banned: Phaser.GameObjects.Text;
     private saturation: number = 0;
     private readonly satView: LineProgressCanvas;
     private readonly alertView: LineProgressCanvas;
@@ -51,13 +52,26 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.setSaturation(this.saturation + matchup.satDelta)
 
         if (this.saturation >= 1) {
-            this.setActive(false)
-            this.body.setEnable(false)
-            this.setAlpha(0.5)
-            EventBus.emit('site:saturated', this.alertness)
+            this.inactivate(true)
         } else if (this.alertness >= 1 && !this.shield)
             this.addShield(3)
+
         return matchup.mismatchMul;
+    }
+
+    inactivate(good: boolean) {
+        this.setActive(false)
+        this.body.setEnable(false)
+        this.setAlpha(0.5)
+        if (good)
+            EventBus.emit('site:saturated', this.alertness)
+        else {
+            this.shield.destroy()
+            this.banned = this.scene.add.text(0,0, '🛇',{color: 'red',
+                fontSize:2*this.scene.textures.get(this.Texture).get().height})
+            this.banned.setOrigin(0.5,0.4)
+            this.add(this.banned)
+        }
     }
 
     setSaturation(value: number) {
@@ -73,6 +87,8 @@ export default class Enemy extends Phaser.GameObjects.Container {
 
     hitShield(proj: Projectile) {
         this.setAlertness(this.alertness + proj.damage * 3);
+        if (this.alertness >= 1)
+            this.inactivate(false) // later captcha will be added before banning
     }
 
     addShield(sectors?: number) {
