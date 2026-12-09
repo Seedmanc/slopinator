@@ -17,7 +17,7 @@ export default abstract class IdleState implements IState<Player> {
     static onEnter(plr: Player) {
         plr._eightDirection.setSpeed(plr._defaultSpeed)
         plr._cooldown.setVisible(false);
-        plr.scene.input.keyboard.on('keydown', e => {
+        plr.scene.input.keyboard.on('keydown', e => { //can't store callback in method as it needs plr
             let index = parseInt(e.key)-1;
             if (!isNaN(index) && 0<= index && index <= (AFFINITIES.length-1) && index != plr._ammoIndex)
                 plr.stateMachine.setState('S.Switching', index )

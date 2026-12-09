@@ -89,7 +89,7 @@ export default class Player extends Phaser.GameObjects.Container {
                 return;
             bullet.setAffinity(this._ammoIndex);
             const matrix = el.getWorldTransformMatrix();
-            let x = matrix.getX(1,1); let y = matrix.getY(1,1);
+            let x = matrix.tx; let y = matrix.ty;
             bullet.enableBody(true, x, y, true, true);
             this.scene.physics.velocityFromAngle(this.#barrel.angle, bullet.speed, bullet.body.velocity);
             bullet.setAngle(0);
@@ -153,7 +153,7 @@ export default class Player extends Phaser.GameObjects.Container {
 
     private updateAim(ptr:Vector2Like) {
         let targetAngle = Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(this.x, this.y, ptr.x, ptr.y));
-        if (targetAngle > 0) {
+        if (targetAngle > 0 && !this.scene.game.config.physics.arcade.debug) {
             targetAngle = targetAngle > 90 ? -180 : 0;
         }
         this.#barrel.setAngle(targetAngle);

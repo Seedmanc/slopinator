@@ -73,13 +73,14 @@ export class Game extends Scene {
         AFFINITIES.forEach((_,i:TAffinity) => {
             const enemy = new Enemy(this, this.scale.width/4*(i+1), this.scale.height*0.25, i)
             this.enemies.add(enemy);
-            if (Phaser.Math.RND.frac()<= 0.33)
+            if (Phaser.Math.RND.frac()< 0.33)
                 enemy.addShield()
         })
 
         const playerZone = this.add.zone(0, 0, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
         this.physics.add.existing(playerZone, true);
-        this.physics.add.collider(this.player, playerZone);
+        if (!this.game.config.physics.arcade.debug)
+            this.physics.add.collider(this.player, playerZone);
 
         const enemyZone = this.add.zone(0, this.scale.height / 2, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
         this.physics.add.existing(enemyZone, true);
@@ -118,12 +119,12 @@ export class Game extends Scene {
     }
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
-        this.subs.on(EventBus,'site:saturated', () => {
+        this.subs.on(EventBus,'site:finished', () => {
             if (this.enemies.countActive() == 0) {
                 this.scene.pause()
                 window.setTimeout( () =>{  //can't use scene.time because it's paused
                     this.scene.stop()
-                    this.changeScene('GameOver', false)
+                    this.changeScene('GameOver', this.enemies.getChildren().filter((e:Enemy) => e.banned).length > this.enemies.maxSize/2)
                 }, 1000/Balance.Speed)
             }
         });

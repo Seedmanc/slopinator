@@ -1,7 +1,7 @@
 {
-  "name": "template-angular",
-  "version": "1.1.0",
-  "description": "A Phaser 3 project template that demonstrates Angular communication.",
+  "name": "slopinator",
+  "version": "0.0.1",
+  "description": "Saturate the web with AI content!",
   "scripts": {
     "dev": "ng serve",
     "build": "ng build --base-href='./'",
@@ -9,19 +9,17 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/phaserjs/template-angular.git"
+    "url": "git+https://github.com/Seedmanc/slopinator.git"
   },
-  "author": "Phaser Studio <support@phaser.io> (https://phaser.io/)",
-  "license": "MIT",
-  "licenseUrl": "http://www.opensource.org/licenses/mit-license.php",
+  "author": "Seedmanc",
   "bugs": {
-    "url": "https://github.com/phaserjs/template-angular/issues"
+    "url": "https://github.com/Seedmanc/slopinator/issues"
   },
-  "homepage": "https://github.com/phaserjs/template-angular#readme",
+  "homepage": "https://seedmanc.github.io/slopinator/actual",
   "keywords": [
     "phaser",
-    "phaser4",
-    "angular"
+    "artificial intelligence",
+    "satire"
   ],
   "dependencies": {
     "@angular/common": "^19.2.0",
