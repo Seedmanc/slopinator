@@ -1,4 +1,4 @@
-import {getAirToGroundAngle, randomRound, Matchup} from './core';
+import {getAirToGroundAngle, randomRound, Matchup, makeShieldSectors, shieldAbsorbs} from './core';
 
 describe('core utilities', () => {
     describe('randomRound', () => {
@@ -103,6 +103,29 @@ describe('core utilities', () => {
                 alertDelta: 0.27,
                 mismatchMul: 0.5
             });
+        });
+    })
+
+    describe('makeShieldSectors', () => {
+        [1, 2, 3, 5].forEach(cnt=>
+            it('cnt='+cnt+': equal sector widths, equal gaps, all within [0,360)', () => {
+                const sectors = makeShieldSectors(cnt);
+                const widths = sectors.map(s => (s.end - s.start).toFixed(3));
+                const gaps = sectors.map((s, i) =>
+                    (sectors[(i + 1) % sectors.length].start + (i + 1 === sectors.length ? 360 : 0)) - s.end);
+                expect(new Set(widths).size).toBe(1);
+                expect(new Set(gaps.map(g => g.toFixed(3))).size).toBe(1);
+                expect(Math.min(...sectors.map(s => s.start))).toBe(0);
+                expect(Math.max(...sectors.map(s => s.end))).toBeLessThan(360);
+        }));
+    })
+
+    describe('shieldAbsorbs', () => {
+        it('works', () => {
+            const sectors = makeShieldSectors(2); // extracted pure version of your loop
+            expect(shieldAbsorbs({x:60,y:60},{tx:0,ty:0},0,sectors,10,60)).toBeTrue(); //at the edge
+            expect(shieldAbsorbs({x:30,y:30},{tx:0,ty:0},0,sectors,10,60)).toBeFalse(); // inside
+            expect(shieldAbsorbs({x:60,y:60},{tx:0,ty:0},90,sectors,10,60)).toBeFalse(); //rotated
         });
     })
 });

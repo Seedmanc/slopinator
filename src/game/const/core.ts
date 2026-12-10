@@ -3,6 +3,7 @@ import {AFFINITIES, TAffinity} from "./Affinity";
 import Projectile from "../models/Projectile";
 import {Dislike, Like} from "../models/Reaction";
 import {Balance} from "./Balance";
+import Vector2Like = Phaser.Types.Math.Vector2Like;
 
 export const Pooled = [Projectile, Dislike, Like];
 export type TPooled = typeof Pooled[number];
@@ -45,4 +46,27 @@ export const Matchup = (tgtAff: TAffinity, projAff: TAffinity, dmg: number): {sa
         alertDelta: 0.9 * mismatch * dmg,
         mismatchMul: mismatch/maxType
     }
+}
+export type Sector = {start: number, end: number};
+export function makeShieldSectors(cnt: number): Sector[] {
+    const results = [];
+    let minShift = 0;
+    const bias = 20/cnt; const angle = 360/cnt/2;
+    for (let i=0; i<cnt*2; i++) {
+        if (!(i % 2)) {
+            let start = i*angle; let end = (i+1)*angle+bias
+            start+= minShift; end+= minShift
+            results.push({start, end})
+        }
+    }
+    return results;
+}
+
+export const shieldAbsorbs = ({x, y}: Vector2Like, {tx, ty}, angle: number, sectors: Sector[], thick: number, bodyRadius: number) => {
+    const rad = Phaser.Math.Angle.Between(tx,ty, x,y);
+    //const angularRadius =  Phaser.Math.RadToDeg(2*Math.atan(projRadius / this.body.radius)); TODO account for proj size
+    let hitAngleDeg = Phaser.Math.RadToDeg(rad);
+    hitAngleDeg = Phaser.Math.Wrap(hitAngleDeg - angle, 0, 360);
+    const dist = Phaser.Math.Distance.Between(x,y, tx,ty)
+    return dist >= bodyRadius - thick && sectors.some(({start,end}) => hitAngleDeg >= start && hitAngleDeg < end);
 }

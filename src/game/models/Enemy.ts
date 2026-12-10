@@ -67,7 +67,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
         if (good)
             EventBus.emit('site:saturated', this.alertness)
         else {
-            this.banned = this.scene.add.text(0,0, '🛇',{color: 'red', fontSize: 2*this.height})
+            this.banned = this.scene.add.text(0,0, '🛇',{color: 'red', fontSize: 1.7*this.width})
             this.banned.setOrigin(0.5,0.4)
             this.add(this.banned)
         }
@@ -96,7 +96,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.alertView.trackStrokeColor = 'red';
         this.alertView.barColor = 'red';
 
-        this.shield = new Shield(this.scene, this.height, sectors, this)
+        this.shield = new Shield(this.scene, this.height*0.9, sectors, this)
         this.scene.shields.add(this.shield)
         this.add(this.shield)
     }
