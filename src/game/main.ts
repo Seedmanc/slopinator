@@ -47,7 +47,7 @@ export const Config: Phaser.Types.Core.GameConfig = {
             plugin: EightDirectionPlugin,
             start: true
         },{
-            key: 'rexLineProgressCanvasPlugin',
+            key: 'rexLineProgressCanvas',
             plugin: LineProgressCanvasPlugin,
             start: true
         }]

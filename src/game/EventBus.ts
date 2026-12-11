@@ -19,13 +19,18 @@ type GameEvents = {
     "scene:ready": Phaser.Scene;
     "player:fire": number;
     "enemy:hit": [enemy:TAffinity, proj:TAffinity];
+    "shield:hit": never;
 };
 
 export class SubBag {
     private offs: Array<() => void> = [];
-    on<K extends keyof GameEvents>(emitter: EvtEmitter, event: K, fn: Function|any, ctx?: any) {
-        emitter.on(event, fn, ctx);
-        this.offs.push(() => emitter.off(event, fn, ctx));
+    on<K extends keyof GameEvents>(emitter: EvtEmitter, event: K|(K[]), fn: Function|any, ctx?: any) {
+        if (typeof event == 'string')
+            event = [event]
+        event.forEach(e => {
+            emitter.on(e, fn, ctx);
+            this.offs.push(() => emitter.off(e, fn, ctx));
+        })
     }
     clear() { this.offs.forEach(f => f()); this.offs = []; }
 }

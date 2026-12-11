@@ -72,7 +72,7 @@ export default class Player extends Phaser.GameObjects.Container {
             this.#batchPreview.add(rect);
         }
         const blkSize = rectangles[0].width;
-        const w = this.batchSize - Math.floor(this.batchSize / 4) * 2 //1 2 3 4 => 1 2 3 2
+        const w = this.batchSize - Math.floor(this.batchSize / 4) * 2 //1 2 3 4 => 1 2 3 2, matching WebUI's batch image layout
         Phaser.Actions.GridAlign(rectangles, {
             width: w, height: 2,
             cellWidth: 2*blkSize, cellHeight: 2*blkSize,

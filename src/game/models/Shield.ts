@@ -4,6 +4,7 @@ import Vector2Like = Phaser.Types.Math.Vector2Like;
 import Projectile from "./Projectile";
 import Enemy from "./Enemy";
 import {makeShieldSectors, Sector, shieldAbsorbs} from "../const/core";
+import {EventBus} from "../EventBus";
 
 export default class Shield extends Phaser.GameObjects.Container {
     sectors: Sector[] = [];
@@ -36,6 +37,7 @@ export default class Shield extends Phaser.GameObjects.Container {
 
     hit(proj: Projectile) {
         this.owner.hitShield(proj)
+        EventBus.emit('shield:hit')
     }
 
     absorbs(proj: Vector2Like): boolean {

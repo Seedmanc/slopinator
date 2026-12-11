@@ -122,7 +122,7 @@ describe('core utilities', () => {
 
     describe('shieldAbsorbs', () => {
         it('works', () => {
-            const sectors = makeShieldSectors(2); // extracted pure version of your loop
+            const sectors = makeShieldSectors(2);
             expect(shieldAbsorbs({x:60,y:60},{tx:0,ty:0},0,sectors,10,60)).toBeTrue(); //at the edge
             expect(shieldAbsorbs({x:30,y:30},{tx:0,ty:0},0,sectors,10,60)).toBeFalse(); // inside
             expect(shieldAbsorbs({x:60,y:60},{tx:0,ty:0},90,sectors,10,60)).toBeFalse(); //rotated

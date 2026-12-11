@@ -50,12 +50,10 @@ export const Matchup = (tgtAff: TAffinity, projAff: TAffinity, dmg: number): {sa
 export type Sector = {start: number, end: number};
 export function makeShieldSectors(cnt: number): Sector[] {
     const results = [];
-    let minShift = 0;
     const bias = 20/cnt; const angle = 360/cnt/2;
     for (let i=0; i<cnt*2; i++) {
         if (!(i % 2)) {
             let start = i*angle; let end = (i+1)*angle+bias
-            start+= minShift; end+= minShift
             results.push({start, end})
         }
     }
