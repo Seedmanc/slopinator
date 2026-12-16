@@ -1,6 +1,6 @@
 import { Events } from 'phaser';
 import EventEmitter = Phaser.Events.EventEmitter;
-import {TAffinity} from "./const/Affinity";
+import {RunSummary} from "../app/RunStatsManager";
 
 interface EvtEmitter extends EventEmitter {
     on<K extends keyof GameEvents>(event: K, fn: (p?: GameEvents[K]) => void, context?: any): this;
@@ -18,8 +18,11 @@ type GameEvents = {
     "batch:updated": number; //from game to angular
     "scene:ready": Phaser.Scene;
     "player:fire": number;
-    "enemy:hit": [enemy:TAffinity, proj:TAffinity];
+    "site:hit": number;
     "shield:hit": never;
+    "shield:gapshot": never;
+    "runstats:get": boolean, // from game to angular
+    "runstats:send": RunSummary//from angular to game
 };
 
 export class SubBag {

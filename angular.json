@@ -3,7 +3,7 @@
     "version": 1,
     "newProjectRoot": "projects",
     "projects": {
-        "template-angular": {
+        "slopinator": {
             "projectType": "application",
             "schematics": {},
             "root": "",
@@ -16,7 +16,7 @@
                         "allowedCommonJsDependencies": [
                             "phaser"
                         ],
-                        "outputPath": "dist/template-angular",
+                        "outputPath": "dist/slopinator",
                         "index": "src/index.html",
                         "browser": "src/main.ts",
                         "polyfills": [
@@ -36,18 +36,6 @@
                     },
                     "configurations": {
                         "production": {
-                            "budgets": [
-                                {
-                                    "type": "initial",
-                                    "maximumWarning": "5000kb",
-                                    "maximumError": "5mb"
-                                },
-                                {
-                                    "type": "anyComponentStyle",
-                                    "maximumWarning": "4kB",
-                                    "maximumError": "8kB"
-                                }
-                            ],
                             "outputHashing": "all"
                         },
                         "development": {
@@ -56,16 +44,16 @@
                             "sourceMap": true
                         }
                     },
-                    "defaultConfiguration": "production"
+                    "defaultConfiguration": "development"
                 },
                 "serve": {
                     "builder": "@angular-devkit/build-angular:dev-server",
                     "configurations": {
                         "production": {
-                            "buildTarget": "template-angular:build:production"
+                            "buildTarget": "slopinator:build:production"
                         },
                         "development": {
-                            "buildTarget": "template-angular:build:development"
+                            "buildTarget": "slopinator:build:development"
                         }
                     },
                     "defaultConfiguration": "development"

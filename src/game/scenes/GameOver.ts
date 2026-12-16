@@ -1,7 +1,7 @@
 import { EventBus } from '../EventBus';
 import { Scene } from 'phaser';
-import {RunSummary } from "../RunStatsManager";
 import Phaser from "phaser";
+import {RunSummary} from "../../app/RunStatsManager";
 
 export class GameOver extends Scene {
     camera: Phaser.Cameras.Scene2D.Camera;

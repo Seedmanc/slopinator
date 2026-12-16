@@ -5,7 +5,6 @@ import Projectile from "../models/Projectile";
 import Enemy from "../models/Enemy";
 import Reaction, {Dislike, Like} from "../models/Reaction";
 import {AFFINITIES, TAffinity} from "../const/Affinity";
-import {RunStatsManager} from "../RunStatsManager";
 import Group = Phaser.Physics.Arcade.Group;
 import GameObjectWithBody = Phaser.Types.Physics.Arcade.GameObjectWithBody;
 import {Balance} from "../const/Balance";
@@ -18,7 +17,6 @@ export class Game extends Scene {
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     shields: Group;
     private enemies: Group;
-    private statsMgr: RunStatsManager;
     private subs: SubBag;
 
     constructor() {
@@ -30,7 +28,6 @@ export class Game extends Scene {
         this.time.timeScale = Balance.Speed;
         this.tweens.timeScale = Balance.Speed;
         this.physics.world.timeScale = 1/Balance.Speed
-        this.statsMgr = new RunStatsManager();
         this.subs = new SubBag()
 
         Pooled.forEach(T => this.group(T));
@@ -103,7 +100,7 @@ export class Game extends Scene {
         this.physics.add.overlap(this.enemies, this.groups.get(Projectile), (enemy:Enemy, proj:Projectile) => {
             const mismatchMul = enemy.hit(proj)
             this.spawnReactions(mismatchMul, enemy,proj)
-            EventBus.emit('enemy:hit', [enemy.affinity, proj.affinity]);
+            EventBus.emit('site:hit', mismatchMul);
             proj.disableBody(true, true);
         }, (e: Enemy) => e.active)
 
@@ -131,7 +128,6 @@ export class Game extends Scene {
         EventBus.emit('scene:ready', this);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-            this.statsMgr.destroy()
             this.subs.clear()
         });
     }
@@ -151,6 +147,7 @@ export class Game extends Scene {
     }
 
     changeScene(which: string = 'GameOver', lost: boolean) {
-        this.scene.start(which, {...this.statsMgr.getRunSummary(), lost});
+        this.subs.on(EventBus, 'runstats:send', stats => this.scene.start(which, stats))
+        EventBus.emit('runstats:get', lost)
     }
 }

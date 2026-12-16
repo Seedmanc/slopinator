@@ -1,10 +1,12 @@
 <main id="app">
-    <phaser-game [loadout]="loadout"/>
+    <div><meter [value]="statsMgr.s.saturation" max="3"></meter>
+    <phaser-game [loadout]="loadout"/></div>
     <div>
         <label for="batchSize">Batch size</label>
         <input type="range" id="batchSize" name="batchSize" min="1" [max]="loadout.maxBatch" step="1" [(ngModel)]="batchSize" (input)="onBatchChange()" >
         <div *ngIf="debug">
             <button class="button" (click)="changeScene()">Change Scene</button>
+            <pre>{{statsMgr.getRunSummary(false) | json}}</pre>
         </div>
     </div>
 </main>

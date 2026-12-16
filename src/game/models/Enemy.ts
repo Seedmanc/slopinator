@@ -8,6 +8,7 @@ import {AFFINITIES, TAffinity} from "../const/Affinity";
 import {EventBus} from "../EventBus";
 import {Matchup} from "../const/core";
 import Shield from "./Shield";
+import {Balance} from "../const/Balance";
 
 export default class Enemy extends Phaser.GameObjects.Container {
     body : Phaser.Physics.Arcade.Body;
@@ -51,6 +52,9 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.setAlertness(this.alertness + matchup.alertDelta)
         this.setSaturation(this.saturation + matchup.satDelta)
 
+        if (this.shield)
+            EventBus.emit('shield:gapshot');
+
         if (this.saturation >= 1) {
             this.inactivate(true)
         } else if (this.alertness >= 1 && !this.shield)
@@ -65,7 +69,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.setAlpha(0.5)
         this.shield?.destroy()
         if (good)
-            EventBus.emit('site:saturated', this.alertness)
+            EventBus.emit('site:saturated', this.saturation)
         else {
             this.banned = this.scene.add.text(0,0, '🛇',{color: 'red', fontSize: 1.7*this.width})
             this.banned.setOrigin(0.5,0.4)
@@ -91,7 +95,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
             this.inactivate(false) // later captcha will be added before banning
     }
 
-    addShield(sectors?: number) {
+    addShield(sectors: number = Balance.AvgShieldSectors + Phaser.Math.RND.between(-1,1)) {
         this.setAlertness(0)
         this.alertView.trackStrokeColor = 'red';
         this.alertView.barColor = 'red';

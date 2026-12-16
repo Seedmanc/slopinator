@@ -29,7 +29,7 @@ export default class Shield extends Phaser.GameObjects.Container {
         scene.tweens.add({ // the tween is auto-removed on shield destroy
             targets: this,
             angle: Phaser.Math.RND.sign()*360,
-            duration: 5000+Phaser.Math.RND.between(-2000,2000),
+            duration: 2500+cnt*1500+Phaser.Math.RND.between(-1500,1500),
             repeat: -1,
             ease: 'Linear'
         });

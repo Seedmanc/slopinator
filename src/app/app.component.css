@@ -12,6 +12,10 @@
     font-size: 0.8em;
 }
 
+meter {
+    width: 100%;
+}
+
 .button {
     width: 140px;
     margin: 10px;

@@ -8,5 +8,6 @@ export const Balance = {
     ProjSpeed: 500,
     BaseReactRate: 1.25,
     ProjPoolSize: 16,
-    MaxBatchSize: 4
+    MaxBatchSize: 4,
+    AvgShieldSectors: 3
 }
