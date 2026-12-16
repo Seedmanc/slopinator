@@ -85,8 +85,6 @@ export default class Player extends Phaser.GameObjects.Container {
     fireBullets() {
         this.#batchPreview.each(el => {
             const bullet: Projectile = this.scene.groups.get(Projectile).get()
-            if (!bullet)
-                return;
             bullet.setAffinity(this._ammoIndex);
             const matrix = el.getWorldTransformMatrix();
             let x = matrix.tx; let y = matrix.ty;

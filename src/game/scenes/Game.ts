@@ -97,17 +97,17 @@ export class Game extends Scene {
                 body.gameObject.disableBody(true, true);
             }
         });
+        this.physics.add.overlap(this.shields, this.groups.get(Projectile), (shield:Shield, proj:Projectile) => {
+            shield.hit(proj)
+            proj.disableBody(true, true);
+        }, (s: Shield, p: Projectile) => s.absorbs(p))
+
         this.physics.add.overlap(this.enemies, this.groups.get(Projectile), (enemy:Enemy, proj:Projectile) => {
             const mismatchMul = enemy.hit(proj)
             this.spawnReactions(mismatchMul, enemy,proj)
             EventBus.emit('site:hit', mismatchMul);
             proj.disableBody(true, true);
         }, (e: Enemy) => e.active)
-
-        this.physics.add.overlap(this.shields, this.groups.get(Projectile), (shield:Shield, proj:Projectile) => {
-            shield.hit(proj)
-            proj.disableBody(true, true);
-        }, (s: Shield, p: Projectile) => s.absorbs(p))
     }
     private addControls() {
         this.input.keyboard.on('keydown-Q',()=>this.player.updateBatch(this.player.batchSize-1));
@@ -146,8 +146,10 @@ export class Game extends Scene {
         }
     }
 
-    changeScene(which: string = 'GameOver', lost: boolean) {
-        this.subs.on(EventBus, 'runstats:send', stats => this.scene.start(which, stats))
+    changeScene(which = 'GameOver', lost: boolean) {
+        EventBus.once('runstats:send', stats => {
+            this.scene.start(which, stats)
+        })
         EventBus.emit('runstats:get', lost)
     }
 }

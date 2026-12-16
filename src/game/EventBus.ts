@@ -27,7 +27,7 @@ type GameEvents = {
 
 export class SubBag {
     private offs: Array<() => void> = [];
-    on<K extends keyof GameEvents>(emitter: EvtEmitter, event: K|(K[]), fn: Function|any, ctx?: any) {
+    on<K extends keyof GameEvents>(emitter: EvtEmitter, event: K|(K[]), fn: ((p: GameEvents[K]) => void), ctx?: any) {
         if (typeof event == 'string')
             event = [event]
         event.forEach(e => {

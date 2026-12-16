@@ -1,11 +1,10 @@
-import {AfterViewInit, Component, OnDestroy, viewChild} from '@angular/core';
+import { Component, OnDestroy, viewChild} from '@angular/core';
 import { PhaserGame } from './phaser-game.component';
 import { CommonModule } from '@angular/common';
 import { EventBus } from '../game/EventBus';
 import {FormsModule} from "@angular/forms";
 import {Balance} from "../game/const/Balance";
 import {RunStatsManager} from "./RunStatsManager";
-import Phaser from "phaser";
 
 @Component({
     selector: 'app-root',
@@ -13,7 +12,7 @@ import Phaser from "phaser";
     templateUrl: './app.component.html',
     styleUrl: './app.component.css'
 })
-export class AppComponent implements OnDestroy, AfterViewInit {
+export class AppComponent implements OnDestroy {
     public batchSize: number;
     loadout = {maxBatch: 4}
     phaserRef = viewChild.required(PhaserGame);
@@ -25,15 +24,9 @@ export class AppComponent implements OnDestroy, AfterViewInit {
         });
         EventBus.on('scene:ready', () => {
            this.debug = this.phaserRef().game.config.physics.arcade.debug
+           this.statsMgr.reset()
         });
         this.loadout.maxBatch = Math.min(this.loadout.maxBatch, Balance.MaxBatchSize)
-    }
-
-    ngAfterViewInit() {
-        window.setTimeout(() =>
-            this.phaserRef().scene.events.on(Phaser.Scenes.Events.SHUTDOWN, () => {
-                this.statsMgr.reset()
-            }),100)
     }
 
     changeScene() {
