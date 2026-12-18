@@ -2,7 +2,7 @@ import {EventBus, SubBag} from "../game/EventBus";
 import Phaser from "phaser";
 import {Injectable} from "@angular/core";
 
-export type RunSummary = {accuracy?: number, score: number, lost?: boolean, mastery: number, saturation: number, waves: number} // i really need to get rid of the near-duplicity between summary results and internal "s" object
+export type RunSummary = {accuracy?: number, score: number, lost?: boolean, mastery: number, globalSaturation: number, waves: number} // i really need to get rid of the near-duplicity between summary results and internal "s" object
 
 @Injectable({
     providedIn: 'root',
@@ -12,9 +12,7 @@ export class RunStatsManager {
         shotsFired: 0,
         shotsLanded: 0,
         score: 0,
-        saturation: 0,
         mastery: 0,
-        waves: 0
     }
     private subs: SubBag;
 
@@ -33,19 +31,13 @@ export class RunStatsManager {
         this.subs.on(EventBus,['shield:gapshot'], ()=> {
             this.s.mastery+= 0.5;
         })
-        this.subs.on(EventBus,['site:saturated'], (capacity)=> {
-            this.s.saturation+= capacity;
-        })
         this.subs.on(EventBus,'score:up', (base)=> {
             this.s.score+=base*10;
-        })
-        this.subs.on(EventBus,'waves:new', ()=> {
-            this.s.waves++;
         })
     }
 
     get accuracy(): number {
-        return Phaser.Math.RoundTo(this.s.shotsFired && this.s.shotsLanded/this.s.shotsFired,-2); //even with round here I still get 57.999 on gameover screen
+        return this.s.shotsFired && Math.round(100*this.s.shotsLanded/this.s.shotsFired);
     }
 
     reset() {
@@ -54,15 +46,15 @@ export class RunStatsManager {
                 this.s[k] = 0
         })
     }
-
-    getRunSummary(lost?: boolean): RunSummary {
+// ts-ignore
+    getRunSummary({lost, waves, globalSaturation}: any={}): RunSummary {
         return {
             accuracy: this.accuracy,
             score: this.s.score,
             mastery: this.s.mastery,
-            saturation: this.s.saturation,
             lost,
-            waves: this.s.waves
+            waves,
+            globalSaturation
         }
     }
 

@@ -11,8 +11,7 @@ interface EvtEmitter extends EventEmitter {
 export const EventBus: EvtEmitter = new Events.EventEmitter();
 
 type GameEvents = {
-    "site:saturated": number;
-    "site:finished": never;
+    "site:finished": { good: boolean, volume: number };
     "score:up": number;
     "batch:change": number; // from angular to game
     "batch:updated": number; //from game to angular
@@ -21,7 +20,7 @@ type GameEvents = {
     "site:hit": number;
     "shield:hit": never;
     "shield:gapshot": never;
-    "waves:new": never;
+    "spread:changed": number;
 };
 
 export class SubBag {

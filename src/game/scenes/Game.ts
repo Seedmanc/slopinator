@@ -18,6 +18,7 @@ export class Game extends Scene {
     loadout: {maxBatch: number};
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     shields: Group;
+    runStats;
     private enemies: Group;
     private subs: SubBag;
 
@@ -32,6 +33,10 @@ export class Game extends Scene {
         this.tweens.timeScale = Balance.Speed;
         this.physics.world.timeScale = 1/Balance.Speed
         this.subs = new SubBag()
+        this.runStats = {
+            waves: 0,
+            globalSaturation: 0
+        }
 
         Pooled.forEach(T => this.group(T));
         this.enemies = this.physics.add.group({
@@ -51,7 +56,7 @@ export class Game extends Scene {
         this.addInteractions()
         this.addControls()
         this.addEvents()
-
+        this.setGlobalSat(0)
     }
 
     update() {
@@ -71,7 +76,7 @@ export class Game extends Scene {
 
     private buildLevel() {
         this.player = new Player(this, this.scale.width / 2, this.scale.height * 0.75);
-        this.spawnWave()
+        this.spawnWave(true)
 
         const playerZone = this.add.zone(0, 0, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
         this.physics.add.existing(playerZone, true);
@@ -115,25 +120,34 @@ export class Game extends Scene {
     }
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
-        this.subs.on(EventBus,'site:finished', () => {
-            const summary = this.registry.get("statsMgr").getRunSummary()  // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
+        this.subs.on(EventBus,'site:finished', ({good, volume}) => { // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
+            if (good)
+                this.setGlobalSat(this.runStats.globalSaturation + volume);
+
             if (this.enemies.countActive() == 0) {
-                if (summary.waves >= Balance.MaxWaves || summary.saturation >= Balance.MinGlobalSpread) {
+                if (this.runStats.waves >= Balance.MaxWaves || this.runStats.globalSaturation >= Balance.MinGlobalSpread) {
                     this.scene.pause()
                     window.setTimeout(() => { //can't use scene.time because it's paused
                         this.scene.stop()
-                        this.changeScene('GameOver', summary.saturation < Balance.MinGlobalSpread)
+                        this.changeScene('GameOver', this.runStats.globalSaturation < Balance.MinGlobalSpread)
                     }, 1000 / Balance.Speed)
                 } else
                     this.spawnWave()
             }
         });
+
         EventBus.emit('scene:ready', this);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.subs.clear()
         });
     }
+
+    private setGlobalSat(value: number) {
+        this.runStats.globalSaturation = value;
+        EventBus.emit('spread:changed', value);
+    }
+
     private spawnReactions(failProb: number, src: Enemy, proj: Projectile) {
         const isGood = Phaser.Math.RND.frac() >= failProb;
         const reactCnt = randomRound(isGood, Phaser.Math.RND.frac(), src.alertness, AFFINITIES[src.affinity]['reactivity'], AFFINITIES[proj.affinity]['reactivity'])
@@ -151,11 +165,10 @@ export class Game extends Scene {
         }
     }
 
-    private spawnWave() {
+    private spawnWave(first?:boolean) {
         this.time.delayedCall(250, () => this.enemies.clear(true,true))
         this.time.delayedCall(500, () => {
-            EventBus.emit('waves:new')
-            const first = this.registry.get('statsMgr').getRunSummary().waves == 1;
+            this.runStats.waves++
             AFFINITIES.forEach((_, i: TAffinity) => {
                 const enemy = new Enemy(this, this.scale.width / 4 * (i + 1), this.scale.height * 0.25,
                     first ? i : <TAffinity>Phaser.Math.RND.between(0,AFFINITIES.length-1))
@@ -167,6 +180,7 @@ export class Game extends Scene {
     }
 
     changeScene(which = 'GameOver', lost: boolean) {
-        this.scene.start(which, this.registry.get('statsMgr').getRunSummary(lost))
+        const results = this.registry.get('statsMgr').getRunSummary({lost, ...this.runStats})
+        this.scene.start(which, results)
     }
 }

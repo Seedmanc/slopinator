@@ -46,7 +46,7 @@ The player's goal is to saturate sites with AI-generated images until they're ov
 - Rotating shields with gaps on some sites, representing moderation coverage, forcing repositioning to land shots.
 - Saturating a target removes it (with a reward burst) rather than ending the run —  the run continues fluidly into the next wave until the global meter meets threshold.
 - (undecided) Over time, more sites spawn/escalate (the content "goes viral"), acting as the run's natural difficulty/pressure ramp? Need to think of alternatives.
-- if not enough global outrage is achieved with current wave (poor performance of player/bans), another is spawned until there is enoughm increasing overall run time and decreasing speed rewards
+- if not enough global outrage is achieved with current wave (poor performance of player/bans), another is spawned until there is enoughm increasing overall run time and decreasing speed rewards. Maybe add a hard limit on maximum waves to punish for getting banned too much? Need to tune it so that the extra scores earned from extra waves don't motivate players to get banned more to produce more waves.
 
 ### 4.3 Reactions & Enemies
 - Bad reactions: projectiles from sites, must be dodged, damage player's ego. Fly in a ballistic trajectory aiming at player.

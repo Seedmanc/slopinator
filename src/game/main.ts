@@ -68,7 +68,7 @@ export interface Registry extends Phaser.Data.DataManager {
 
 const StartGame = (parent: string, loadout, statsMgr: RunStatsManager) => {
     const game = new Game({ ...Config, parent});
-    game.registry.set('loadout', loadout)
+    game.registry.set('loadout', loadout)   //not sure how to apply the above typing here, not just in scenes
     game.registry.set('statsMgr', statsMgr) // feels weird sticking an entire manager into registry
     return game;
 }

@@ -68,14 +68,12 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.body.setEnable(false)
         this.setAlpha(0.5)
         this.shield?.destroy()
-        if (good)
-            EventBus.emit('site:saturated', this.saturation)
-        else {
+        if (!good) {
             this.banned = this.scene.add.text(0,0, '🛇',{color: 'red', fontSize: 1.7*this.width})
             this.banned.setOrigin(0.5,0.4)
             this.add(this.banned)
         }
-        EventBus.emit('site:finished')
+        EventBus.emit('site:finished', {good, volume: this.saturation})
     }
 
     setSaturation(value: number) {
@@ -103,5 +101,6 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.shield = new Shield(this.scene, this.height*0.9, sectors, this)
         this.scene.shields.add(this.shield)
         this.add(this.shield)
+        this.scene.time.delayedCall(100,() => this.setAlertness(0)) // skip the rest of the batch so shield doesn't spawn with extra alertness
     }
 }

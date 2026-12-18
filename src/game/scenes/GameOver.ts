@@ -16,6 +16,7 @@ export class GameOver extends Scene {
 
     init(data: RunSummary) {
         this.runSummary = data;
+        console.log(data)
     }
 
     create ()
@@ -26,7 +27,7 @@ export class GameOver extends Scene {
         //this.background = this.add.image(512, 384, 'background');
         //this.background.setAlpha(0.5);
 
-        this.gameOverText = this.add.text(500, 400, `${this.runSummary.lost ? 'Game Over' : 'Win'}\nAccuracy: ${Math.round(this.runSummary.accuracy*100)}%\nScore: ${this.runSummary.score}`, {
+        this.gameOverText = this.add.text(500, 400, `${this.runSummary.lost ? 'Game Over' : 'Win'}\nAccuracy: ${this.runSummary.accuracy}%\nScore: ${this.runSummary.score}`, {
             fontFamily: 'Arial Black', fontSize: 64, color: '#ffffff',
             stroke: '#000000', strokeThickness: 8,
             align: 'center'

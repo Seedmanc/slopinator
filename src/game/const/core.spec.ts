@@ -37,15 +37,15 @@ describe('core utilities', () => {
         });
 
         it('returns a valid angle range and a positive scaled speed for a valid shot', () => {
-            const result = getAirToGroundAngle({ x: 0, y: 0 }, 500, 500, 350, 1000, 10);
+            const result = getAirToGroundAngle({ x: 0, y: 200 }, 500, 700, 350, 1000, 10);
 
             expect(result.speed).toBeGreaterThan(0);
             expect(result.angles.length).toBe(2);
             expect(result.angles[0]).toBeDefined()
-            //expect(result.angles[1]).toBeCloseTo(-Math.PI/4,1) no idea what broke here
+            expect(result.angles[1]).toBeCloseTo(-Math.PI/4,1)
             expect(result.angles[0]).toBeCloseTo(0,1)
             expect(result.angles[1]).toBeDefined()
-            //expect(result.angles[1]).toBeLessThan(result.angles[0]);
+            expect(result.angles[1]).toBeLessThan(result.angles[0]);
         });
 
         it('returns a valid angle to the left of origin', () => {
