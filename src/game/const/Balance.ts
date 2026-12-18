@@ -9,5 +9,7 @@ export const Balance = {
     BaseReactRate: 1.25,
     ProjPoolSize: 16,
     MaxBatchSize: 4,
-    AvgShieldSectors: 3
+    AvgShieldSectors: 3,
+    MinGlobalSpread: 4,
+    MaxWaves: 2
 }

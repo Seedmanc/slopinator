@@ -10,8 +10,10 @@ import GameObjectWithBody = Phaser.Types.Physics.Arcade.GameObjectWithBody;
 import {Balance} from "../const/Balance";
 import {Pooled, randomRound, TPooled} from "../const/core";
 import Shield from "../models/Shield";
+import {Registry} from "../main";
 
 export class Game extends Scene {
+    registry: Registry
     player: Player;
     loadout: {maxBatch: number};
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
@@ -24,6 +26,7 @@ export class Game extends Scene {
     }
 
     create() {
+        this.registry.get('statsMgr').reset();
         this.loadout = this.registry.get('loadout');
         this.time.timeScale = Balance.Speed;
         this.tweens.timeScale = Balance.Speed;
@@ -48,6 +51,7 @@ export class Game extends Scene {
         this.addInteractions()
         this.addControls()
         this.addEvents()
+
     }
 
     update() {
@@ -67,12 +71,7 @@ export class Game extends Scene {
 
     private buildLevel() {
         this.player = new Player(this, this.scale.width / 2, this.scale.height * 0.75);
-        AFFINITIES.forEach((_,i:TAffinity) => {
-            const enemy = new Enemy(this, this.scale.width/4*(i+1), this.scale.height*0.25, i)
-            this.enemies.add(enemy);
-            if (Phaser.Math.RND.frac()< 0.33)
-                enemy.addShield()
-        })
+        this.spawnWave()
 
         const playerZone = this.add.zone(0, 0, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
         this.physics.add.existing(playerZone, true);
@@ -117,12 +116,16 @@ export class Game extends Scene {
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
         this.subs.on(EventBus,'site:finished', () => {
+            const summary = this.registry.get("statsMgr").getRunSummary()  // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
             if (this.enemies.countActive() == 0) {
-                this.scene.pause()
-                window.setTimeout( () =>{  //can't use scene.time because it's paused
-                    this.scene.stop()
-                    this.changeScene('GameOver', this.enemies.getChildren().filter((e:Enemy) => e.banned).length > this.enemies.maxSize/2)
-                }, 1000/Balance.Speed)
+                if (summary.waves >= Balance.MaxWaves || summary.saturation >= Balance.MinGlobalSpread) {
+                    this.scene.pause()
+                    window.setTimeout(() => { //can't use scene.time because it's paused
+                        this.scene.stop()
+                        this.changeScene('GameOver', summary.saturation < Balance.MinGlobalSpread)
+                    }, 1000 / Balance.Speed)
+                } else
+                    this.spawnWave()
             }
         });
         EventBus.emit('scene:ready', this);
@@ -138,6 +141,8 @@ export class Game extends Scene {
 
         for(let i=0; i<reactCnt; i++) {
             this.time.delayedCall(Balance.ReactDelay * i, () => {
+                if (!src?.body)
+                    return;
                 const reaction = <Reaction>this.groups.get(type).get()
                 if (!reaction && this.physics.world.drawDebug)
                     console.warn(type, this.groups.get(type).countActive(), 'not enough');
@@ -146,10 +151,22 @@ export class Game extends Scene {
         }
     }
 
-    changeScene(which = 'GameOver', lost: boolean) {
-        EventBus.once('runstats:send', stats => {
-            this.scene.start(which, stats)
+    private spawnWave() {
+        this.time.delayedCall(250, () => this.enemies.clear(true,true))
+        this.time.delayedCall(500, () => {
+            EventBus.emit('waves:new')
+            const first = this.registry.get('statsMgr').getRunSummary().waves == 1;
+            AFFINITIES.forEach((_, i: TAffinity) => {
+                const enemy = new Enemy(this, this.scale.width / 4 * (i + 1), this.scale.height * 0.25,
+                    first ? i : <TAffinity>Phaser.Math.RND.between(0,AFFINITIES.length-1))
+                this.enemies.add(enemy);
+                if (Phaser.Math.RND.frac()< 0.33)
+                    enemy.addShield()
+            })
         })
-        EventBus.emit('runstats:get', lost)
+    }
+
+    changeScene(which = 'GameOver', lost: boolean) {
+        this.scene.start(which, this.registry.get('statsMgr').getRunSummary(lost))
     }
 }

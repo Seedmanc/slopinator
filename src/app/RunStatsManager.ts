@@ -2,7 +2,7 @@ import {EventBus, SubBag} from "../game/EventBus";
 import Phaser from "phaser";
 import {Injectable} from "@angular/core";
 
-export type RunSummary = {accuracy?: number, score: number, lost?: boolean, mastery: number, saturation: number}
+export type RunSummary = {accuracy?: number, score: number, lost?: boolean, mastery: number, saturation: number, waves: number} // i really need to get rid of the near-duplicity between summary results and internal "s" object
 
 @Injectable({
     providedIn: 'root',
@@ -13,12 +13,13 @@ export class RunStatsManager {
         shotsLanded: 0,
         score: 0,
         saturation: 0,
-        mastery: 0
+        mastery: 0,
+        waves: 0
     }
     private subs: SubBag;
 
     constructor() {
-        this.subs = new SubBag() // not even sure I need them cleared in current architecture
+        this.subs = new SubBag() // not even sure I need them cleared if this is a singleton
         this.subs.on(EventBus,'player:fire', (amt=1)=> {
             this.s.shotsFired += amt;
         })
@@ -38,31 +39,30 @@ export class RunStatsManager {
         this.subs.on(EventBus,'score:up', (base)=> {
             this.s.score+=base*10;
         })
-        this.subs.on(EventBus,'runstats:get', (lost) => {
-            EventBus.emit('runstats:send', this.getRunSummary(lost))
+        this.subs.on(EventBus,'waves:new', ()=> {
+            this.s.waves++;
         })
     }
 
     get accuracy(): number {
-        return Phaser.Math.RoundTo(this.s.shotsFired && this.s.shotsLanded/this.s.shotsFired,-2);
+        return Phaser.Math.RoundTo(this.s.shotsFired && this.s.shotsLanded/this.s.shotsFired,-2); //even with round here I still get 57.999 on gameover screen
     }
 
     reset() {
         Object.keys(this.s).forEach(k => {
             if (typeof this.s[k] == 'number')
                 this.s[k] = 0
-            else
-                this.s[k] = undefined
         })
     }
 
-    getRunSummary(lost: boolean): RunSummary {
+    getRunSummary(lost?: boolean): RunSummary {
         return {
             accuracy: this.accuracy,
             score: this.s.score,
             mastery: this.s.mastery,
             saturation: this.s.saturation,
-            lost
+            lost,
+            waves: this.s.waves
         }
     }
 

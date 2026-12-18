@@ -1,5 +1,5 @@
 <main id="app">
-    <div><meter [value]="statsMgr.s.saturation" max="3"></meter>
+    <div><meter [value]="statsMgr.s.saturation" [max]="requiredSpread"></meter>
     <phaser-game [loadout]="loadout"/></div>
     <div>
         <label for="batchSize">Batch size</label>

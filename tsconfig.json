@@ -37,6 +37,7 @@
     "strictTemplates": true
   },
     "include": [
-        "**/*"
+        "**/*",
+        "src/game/types.d.ts"
     ]
 }

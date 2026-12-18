@@ -21,8 +21,7 @@ type GameEvents = {
     "site:hit": number;
     "shield:hit": never;
     "shield:gapshot": never;
-    "runstats:get": boolean, // from game to angular
-    "runstats:send": RunSummary//from angular to game
+    "waves:new": never;
 };
 
 export class SubBag {

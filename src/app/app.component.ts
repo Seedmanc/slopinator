@@ -13,10 +13,11 @@ import {RunStatsManager} from "./RunStatsManager";
     styleUrl: './app.component.css'
 })
 export class AppComponent implements OnDestroy {
-    public batchSize: number;
+    batchSize: number;
     loadout = {maxBatch: 4}
     phaserRef = viewChild.required(PhaserGame);
     debug: boolean;
+    requiredSpread = Balance.MinGlobalSpread;
 
     constructor(public statsMgr: RunStatsManager) {
         EventBus.on('batch:updated', (size) => {
@@ -24,12 +25,11 @@ export class AppComponent implements OnDestroy {
         });
         EventBus.on('scene:ready', () => {
            this.debug = this.phaserRef().game.config.physics.arcade.debug
-           this.statsMgr.reset()
         });
         this.loadout.maxBatch = Math.min(this.loadout.maxBatch, Balance.MaxBatchSize)
     }
 
-    changeScene() {
+    changeScene() {// debug only
         const scene = this.phaserRef().scene;
         if (scene) {
             scene['changeScene']();
