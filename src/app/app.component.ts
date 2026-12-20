@@ -47,3 +47,5 @@ export class AppComponent implements OnDestroy {
         EventBus.removeAllListeners()
     }
 }
+
+export type Loadout = AppComponent['loadout'];

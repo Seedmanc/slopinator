@@ -5,7 +5,7 @@ import {Balance} from "../const/Balance";
 
 export default class Projectile extends Phaser.Physics.Arcade.Image {
      speed = Balance.ProjSpeed;
-     body: Phaser.Physics.Arcade.Body;
+     declare body: Phaser.Physics.Arcade.Body;
      affinity: TAffinity;
      damage = Balance.Damage
 

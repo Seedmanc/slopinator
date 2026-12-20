@@ -11,25 +11,26 @@ import Shield from "./Shield";
 import {Balance} from "../const/Balance";
 
 export default class Enemy extends Phaser.GameObjects.Container {
-    body : Phaser.Physics.Arcade.Body;
-    affinity: TAffinity;
+    declare body: Phaser.Physics.Arcade.Body;
     shield: Shield;
     alertness: number = 0;
     banned: Phaser.GameObjects.Text;
+
     private saturation: number = 0;
     private readonly satView: LineProgressCanvas;
     private readonly alertView: LineProgressCanvas;
     private readonly image: Phaser.GameObjects.Image;
     private readonly Texture = K.Website;
 
-    constructor(public scene: Game, x: number, y: number, affinity: TAffinity) {
+    constructor(public scene: Game, x: number, y: number, public affinity: TAffinity) {
         super(scene, x, y)
         this.setDepth(1)
-        this.affinity = affinity;
         this.width = scene.textures.get(this.Texture).get().width;
         this.height = scene.textures.get(this.Texture).get().height;
+
         this.image = scene.add.image(0, 0,  this.Texture)
         this.add(this.image)
+
         const color = AFFINITIES[affinity].color;
         this.satView = scene.add['rexLineProgressCanvas'](0, 0, 50, 10, color, 0, {
             trackColor: '#000000', trackStrokeColor: color, valuechangeCallback:null //valuechangeCallback is useless but w/o it I get TS2345
@@ -101,6 +102,6 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.shield = new Shield(this.scene, this.height*0.9, sectors, this)
         this.scene.shields.add(this.shield)
         this.add(this.shield)
-        this.scene.time.delayedCall(100,() => this.setAlertness(0)) // skip the rest of the batch so shield doesn't spawn with extra alertness
+        this.scene.time.delayedCall(100,() => this.setAlertness(0)) // skip the rest of the proj batch so shield doesn't spawn with extra alertness
     }
 }

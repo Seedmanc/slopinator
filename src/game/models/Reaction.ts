@@ -5,7 +5,7 @@ import {Balance} from "../const/Balance";
 import {getAirToGroundAngle} from "../const/core";
 
 export default abstract class Reaction extends Phaser.GameObjects.Text {
-     body: Phaser.Physics.Arcade.Body;
+     declare body: Phaser.Physics.Arcade.Body;
      private static readonly dislike = ['💢', '😡', '🚫', '👎','🤢'];
      private static readonly like = ['❤','👍','👌','🎯','💋'];
      protected abstract readonly bgColor: string;

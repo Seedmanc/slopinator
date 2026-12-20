@@ -1,8 +1,8 @@
 import {EventBus, SubBag} from "../game/EventBus";
-import Phaser from "phaser";
 import {Injectable} from "@angular/core";
+import {Game} from "../game/scenes/Game";
 
-export type RunSummary = {accuracy?: number, score: number, lost?: boolean, mastery: number, globalSaturation: number, waves: number} // i really need to get rid of the near-duplicity between summary results and internal "s" object
+export type RunSummary = ReturnType<RunStatsManager['getRunSummary']> // i really need to get rid of the near-duplicity between summary results and internal "s" object
 
 @Injectable({
     providedIn: 'root',
@@ -46,8 +46,8 @@ export class RunStatsManager {
                 this.s[k] = 0
         })
     }
-// ts-ignore
-    getRunSummary({lost, waves, globalSaturation}: any={}): RunSummary {
+
+    getRunSummary({lost, waves, globalSaturation}: Partial<Game['runStats']>={}) {
         return {
             accuracy: this.accuracy,
             score: this.s.score,
@@ -57,5 +57,4 @@ export class RunStatsManager {
             globalSaturation
         }
     }
-
 }

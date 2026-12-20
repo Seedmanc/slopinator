@@ -1,6 +1,3 @@
-import Projectile from "../models/Projectile";
-import {Dislike, Like} from "../models/Reaction";
-
 enum keys {
     Player,
     Barrel,

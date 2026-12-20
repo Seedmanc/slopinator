@@ -11,14 +11,15 @@ import {Balance} from "../const/Balance";
 import {Pooled, randomRound, TPooled} from "../const/core";
 import Shield from "../models/Shield";
 import {Registry} from "../main";
+import {Loadout} from "../../app/app.component";
 
 export class Game extends Scene {
     registry: Registry
     player: Player;
-    loadout: {maxBatch: number};
+    loadout: Loadout;
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     shields: Group;
-    runStats;
+    runStats: {waves: number, globalSaturation: number, lost?: boolean};
     private enemies: Group;
     private subs: SubBag;
 
@@ -31,8 +32,9 @@ export class Game extends Scene {
         this.loadout = this.registry.get('loadout');
         this.time.timeScale = Balance.Speed;
         this.tweens.timeScale = Balance.Speed;
-        this.physics.world.timeScale = 1/Balance.Speed
+        this.physics.world.timeScale = 1/Balance.Speed  //correct syntax
         this.subs = new SubBag()
+
         this.runStats = {
             waves: 0,
             globalSaturation: 0
@@ -76,16 +78,16 @@ export class Game extends Scene {
 
     private buildLevel() {
         this.player = new Player(this, this.scale.width / 2, this.scale.height * 0.75);
-        this.spawnWave(true)
 
         const playerZone = this.add.zone(0, 0, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
         this.physics.add.existing(playerZone, true);
-        if (!this.game.config.physics.arcade.debug)
-            this.physics.add.collider(this.player, playerZone);
+        this.physics.add.collider(this.player, playerZone, null,() => !this.physics.world.drawDebug);
 
         const enemyZone = this.add.zone(0, this.scale.height / 2, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
         this.physics.add.existing(enemyZone, true);
         this.physics.add.collider(this.enemies, enemyZone);
+
+        this.spawnWave(true)
     }
     private addInteractions() {
         this.physics.add.collider(this.player, this.groups.get(Dislike), (plr:Player, reaction:Dislike) => {
@@ -97,10 +99,10 @@ export class Game extends Scene {
             plr.liked(reaction)
         });
         this.physics.world.on('worldbounds', (body) => {
-            if (Pooled.some(type => body.gameObject instanceof type)) {
+            if (Pooled.some(type => body.gameObject instanceof type))
                 body.gameObject.disableBody(true, true);
-            }
         });
+
         this.physics.add.overlap(this.shields, this.groups.get(Projectile), (shield:Shield, proj:Projectile) => {
             shield.hit(proj)
             proj.disableBody(true, true);
@@ -117,6 +119,13 @@ export class Game extends Scene {
         this.input.keyboard.on('keydown-Q',()=>this.player.updateBatch(this.player.batchSize-1));
         this.input.keyboard.on('keydown-E',()=>this.player.updateBatch(this.player.batchSize+1));
         this.input.on('wheel', (_, __, ___, deltaY:number) =>  this.player.updateBatch(this.player.batchSize-Math.sign(deltaY)));
+        if (this.game.config.physics.arcade.debug)
+            this.input.keyboard.on('keydown-P', (event) => {
+                if (event.shiftKey) {
+                    event.preventDefault();
+                    this.physics.world.drawDebug = !this.physics.world.drawDebug;
+                }
+            });
     }
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
@@ -173,7 +182,7 @@ export class Game extends Scene {
                 const enemy = new Enemy(this, this.scale.width / 4 * (i + 1), this.scale.height * 0.25,
                     first ? i : <TAffinity>Phaser.Math.RND.between(0,AFFINITIES.length-1))
                 this.enemies.add(enemy);
-                if (Phaser.Math.RND.frac()< 0.33)
+                if (Phaser.Math.RND.frac()< 0.2 * this.runStats.waves)
                     enemy.addShield()
             })
         })

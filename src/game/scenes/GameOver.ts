@@ -16,7 +16,6 @@ export class GameOver extends Scene {
 
     init(data: RunSummary) {
         this.runSummary = data;
-        console.log(data)
     }
 
     create ()

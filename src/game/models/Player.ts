@@ -20,7 +20,7 @@ import Vector2Like = Phaser.Types.Math.Vector2Like;
 
 export default class Player extends Phaser.GameObjects.Container {
     batchSize = 1;
-    body: Phaser.Physics.Arcade.Body;
+    declare body: Phaser.Physics.Arcade.Body;
     stateMachine: StateMachine<Player>
     hp = 1;
 
@@ -53,7 +53,6 @@ export default class Player extends Phaser.GameObjects.Container {
         this._eightDirection = (<EightDirectionPlugin>scene.plugins.get('rexEightDirection'))
             .add(this, { cursorKeys: this.#cursorKeys, speed: this._defaultSpeed});
 
-
         this.addStates();
     }
 
@@ -65,6 +64,7 @@ export default class Player extends Phaser.GameObjects.Container {
     updateBatch(size = this.batchSize) {
         this.batchSize = Phaser.Math.Clamp(size,1, this.scene.loadout.maxBatch);
         this.#batchPreview.removeAll(true);
+
         const rectangles = [] ;
         for (let i = 0; i < this.batchSize; i++) {
             let rect = this.scene.add.rectangle(0, 0, 10, 10, Phaser.Display.Color.ValueToColor(this._ammo.color).color,0.7);
@@ -151,7 +151,7 @@ export default class Player extends Phaser.GameObjects.Container {
 
     private updateAim(ptr:Vector2Like) {
         let targetAngle = Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(this.x, this.y, ptr.x, ptr.y));
-        if (targetAngle > 0 && !this.scene.game.config.physics.arcade.debug) {
+        if (targetAngle > 0 && !this.scene.physics.world.drawDebug) {
             targetAngle = targetAngle > 90 ? -180 : 0;
         }
         this.#barrel.setAngle(targetAngle);

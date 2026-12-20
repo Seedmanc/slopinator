@@ -8,6 +8,7 @@ import CircularProgressCanvasPlugin from 'phaser4-rex-plugins/plugins/circularpr
 import EightDirectionPlugin from "phaser4-rex-plugins/plugins/eightdirection-plugin";
 import LineProgressCanvasPlugin from 'phaser4-rex-plugins/plugins/lineprogresscanvas-plugin.js';
 import {RunStatsManager} from "../app/RunStatsManager";
+import {Loadout} from "../app/app.component";
 
 
 // Find out more information about the Game Config at:
@@ -56,7 +57,7 @@ export const Config: Phaser.Types.Core.GameConfig = {
 };
 
 type RegistryEntries = {
-    loadout: any;
+    loadout: Loadout;
     statsMgr: RunStatsManager
 }
 
@@ -66,7 +67,7 @@ export interface Registry extends Phaser.Data.DataManager {
     get<K extends keyof RegistryEntries>(key: K): RegistryEntries[K] | undefined;
 }
 
-const StartGame = (parent: string, loadout, statsMgr: RunStatsManager) => {
+const StartGame = (parent: string, loadout: Loadout, statsMgr: RunStatsManager) => {
     const game = new Game({ ...Config, parent});
     game.registry.set('loadout', loadout)   //not sure how to apply the above typing here, not just in scenes
     game.registry.set('statsMgr', statsMgr) // feels weird sticking an entire manager into registry
