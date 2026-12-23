@@ -5,6 +5,7 @@ import { EventBus } from '../game/EventBus';
 import {FormsModule} from "@angular/forms";
 import {Balance} from "../game/const/Balance";
 import {RunStatsManager} from "./RunStatsManager";
+import {seconds2time} from "../game/const/core";
 
 @Component({
     selector: 'app-root',
@@ -17,8 +18,8 @@ export class AppComponent implements OnDestroy {
     loadout = {maxBatch: 4}
     phaserRef = viewChild.required(PhaserGame);
     debug: boolean;
-    currentSpread = 0
-    requiredSpread = Balance.MinGlobalSpread;
+    Balance = Balance;
+    s2t=seconds2time
 
     constructor(public statsMgr: RunStatsManager) {
         EventBus.on('batch:updated', (size) => {
@@ -26,9 +27,6 @@ export class AppComponent implements OnDestroy {
         });
         EventBus.on('scene:ready', () => {
            this.debug = this.phaserRef().game.config.physics.arcade.debug
-        });
-        EventBus.on('spread:changed', (value) => {
-           this.currentSpread = value;
         });
         this.loadout.maxBatch = Math.min(this.loadout.maxBatch, Balance.MaxBatchSize)
     }

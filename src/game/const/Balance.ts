@@ -11,5 +11,6 @@ export const Balance = {
     MaxBatchSize: 4,
     AvgShieldSectors: 3,
     MinGlobalSpread: 4,
-    MaxWaves: 2
+    MaxWaves: 2,
+    ParTime: 25 //2 waves of 3 sites
 }

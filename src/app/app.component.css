@@ -12,8 +12,22 @@
     font-size: 0.8em;
 }
 
+.meter-container {
+    display: flex;
+    align-items: center;
+}
+
 meter {
-    width: 100%;
+    width: 80%;
+    margin-left: auto;
+}
+
+.stats {
+    line-height: 1.33rem;
+    text-align: right;
+    max-width: 95px;
+    white-space: nowrap;
+    margin-left: auto;
 }
 
 .button {

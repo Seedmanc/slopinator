@@ -21,6 +21,8 @@ type GameEvents = {
     "shield:hit": never;
     "shield:gapshot": never;
     "spread:changed": number;
+    "time:seconds": never;
+    "waves:changed": number;
 };
 
 export class SubBag {

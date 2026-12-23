@@ -1,8 +1,7 @@
 import {EventBus, SubBag} from "../game/EventBus";
 import {Injectable} from "@angular/core";
-import {Game} from "../game/scenes/Game";
 
-export type RunSummary = ReturnType<RunStatsManager['getRunSummary']> // i really need to get rid of the near-duplicity between summary results and internal "s" object
+export type RunSummary = ReturnType<RunStatsManager['getRunSummary']>
 
 @Injectable({
     providedIn: 'root',
@@ -13,6 +12,9 @@ export class RunStatsManager {
         shotsLanded: 0,
         score: 0,
         mastery: 0,
+        seconds: 0,
+        spread: 0,
+        waves: 0
     }
     private subs: SubBag;
 
@@ -34,6 +36,15 @@ export class RunStatsManager {
         this.subs.on(EventBus,'score:up', (base)=> {
             this.s.score+=base*10;
         })
+        this.subs.on(EventBus,'time:seconds', ()=> {
+            this.s.seconds++;
+        })
+        EventBus.on('spread:changed', (value) => {
+            this.s.spread = value;
+        });
+        EventBus.on('waves:changed', (value) => {
+            this.s.waves = value;
+        });
     }
 
     get accuracy(): number {
@@ -47,14 +58,14 @@ export class RunStatsManager {
         })
     }
 
-    getRunSummary({lost, waves, globalSaturation}: Partial<Game['runStats']>={}) {
+    getRunSummary(lost?: boolean) {
         return {
             accuracy: this.accuracy,
             score: this.s.score,
             mastery: this.s.mastery,
             lost,
-            waves,
-            globalSaturation
+            waves: this.s.waves,
+            spread: this.s.spread
         }
     }
 }

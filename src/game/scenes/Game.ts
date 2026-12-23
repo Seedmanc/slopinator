@@ -19,7 +19,7 @@ export class Game extends Scene {
     loadout: Loadout;
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     shields: Group;
-    runStats: {waves: number, globalSaturation: number, lost?: boolean};
+    runStats: {waves: number, spread: number};
     private enemies: Group;
     private subs: SubBag;
 
@@ -37,7 +37,7 @@ export class Game extends Scene {
 
         this.runStats = {
             waves: 0,
-            globalSaturation: 0
+            spread: 0
         }
 
         Pooled.forEach(T => this.group(T));
@@ -131,18 +131,23 @@ export class Game extends Scene {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
         this.subs.on(EventBus,'site:finished', ({good, volume}) => { // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
             if (good)
-                this.setGlobalSat(this.runStats.globalSaturation + volume);
+                this.setGlobalSat(this.runStats.spread + volume);
 
             if (this.enemies.countActive() == 0) {
-                if (this.runStats.waves >= Balance.MaxWaves || this.runStats.globalSaturation >= Balance.MinGlobalSpread) {
+                if (this.runStats.waves >= Balance.MaxWaves || this.runStats.spread >= Balance.MinGlobalSpread) {
                     this.scene.pause()
                     window.setTimeout(() => { //can't use scene.time because it's paused
                         this.scene.stop()
-                        this.changeScene('GameOver', this.runStats.globalSaturation < Balance.MinGlobalSpread)
+                        this.changeScene('GameOver', this.runStats.spread < Balance.MinGlobalSpread)
                     }, 1000 / Balance.Speed)
                 } else
                     this.spawnWave()
             }
+        });
+        this.time.addEvent({
+            delay: 1000,
+            loop: true,
+            callback: () => EventBus.emit('time:seconds')
         });
 
         EventBus.emit('scene:ready', this);
@@ -153,7 +158,7 @@ export class Game extends Scene {
     }
 
     private setGlobalSat(value: number) {
-        this.runStats.globalSaturation = value;
+        this.runStats.spread = value;
         EventBus.emit('spread:changed', value);
     }
 
@@ -178,6 +183,7 @@ export class Game extends Scene {
         this.time.delayedCall(250, () => this.enemies.clear(true,true))
         this.time.delayedCall(500, () => {
             this.runStats.waves++
+            EventBus.emit('waves:changed',this.runStats.waves)
             AFFINITIES.forEach((_, i: TAffinity) => {
                 const enemy = new Enemy(this, this.scale.width / 4 * (i + 1), this.scale.height * 0.25,
                     first ? i : <TAffinity>Phaser.Math.RND.between(0,AFFINITIES.length-1))
@@ -189,7 +195,7 @@ export class Game extends Scene {
     }
 
     changeScene(which = 'GameOver', lost: boolean) {
-        const results = this.registry.get('statsMgr').getRunSummary({lost, ...this.runStats})
+        const results = this.registry.get('statsMgr').getRunSummary(lost)
         this.scene.start(which, results)
     }
 }

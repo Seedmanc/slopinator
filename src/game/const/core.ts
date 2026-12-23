@@ -68,3 +68,9 @@ export const shieldAbsorbs = ({x, y}: Vector2Like, {tx, ty}, angle: number, sect
     const dist = Phaser.Math.Distance.Between(x,y, tx,ty)
     return dist >= bodyRadius - thick && sectors.some(({start,end}) => hitAngleDeg >= start && hitAngleDeg < end);
 }
+
+export function seconds2time(seconds: number = 0): string {seconds+=30
+    const m = String(Math.floor(seconds / 60)).padStart(1, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    return (m != '0' ? `${m}m ` : ' ') + `${s}s`
+}
