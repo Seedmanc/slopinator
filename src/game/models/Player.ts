@@ -151,7 +151,7 @@ export default class Player extends Phaser.GameObjects.Container {
         })
         this.add(this._cooldown);
 
-        this.grazer = new Zone(this.scene,0,-Balance.ProjSize-2,this.width+Balance.ProjSize*4+4, this.height+Balance.ProjSize)
+        this.grazer = new Zone(this.scene,0,-Balance.ProjSize*2,this.width+Balance.ProjSize*6, this.height+Balance.ProjSize*2)
         scene.physics.add.existing(this.grazer);
         this.add(this.grazer)
 

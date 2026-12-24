@@ -79,7 +79,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
 
     setSaturation(value: number) {
         this.saturation = value;
-        this.saturation = Phaser.Math.Clamp(Phaser.Math.RoundTo(this.saturation,-3), 0,1)
+        this.saturation = Phaser.Math.Clamp(Phaser.Math.RoundTo(this.saturation,-3), 0,1) //rounds to 0.001 to fix javascript float math
         this.satView.setValue(this.saturation)
     }
     setAlertness(value: number) {

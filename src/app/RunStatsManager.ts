@@ -42,13 +42,13 @@ export class RunStatsManager {
         this.subs.on(EventBus,'time:seconds', ()=> {
             this.s.seconds++;
         })
-        EventBus.on('spread:changed', (value) => {
+        this.subs.on(EventBus,'spread:changed', (value) => {
             this.s.spread = value;
         });
-        EventBus.on('waves:changed', (value) => {
+        this.subs.on(EventBus,'waves:changed', (value) => {
             this.s.waves = value;
         });
-        EventBus.on('player:grazed', () => {
+        this.subs.on(EventBus,'player:grazed', () => {
             this.s.mastery+= 0.5;
         });
     }

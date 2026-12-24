@@ -2,7 +2,7 @@
     <div>
         <div class="meter-container">AI spread:
             <meter [value]="statsMgr.s.spread" [max]="Balance.MinGlobalSpread"></meter>
-            <span class="stats">{{s2t(statsMgr.s.seconds)}} / {{s2t(Balance.ParTime)}}<br>
+            <span class="stats">{{s2t(statsMgr.s.seconds)}}/{{s2t(Balance.ParTime)}}<br>
                 {{statsMgr.getRunSummary().waves}}/{{Balance.MaxWaves}} waves</span>
         </div>
         <phaser-game [loadout]="loadout"/>

@@ -49,14 +49,14 @@ describe('core utilities', () => {
         });
 
         it('returns a valid angle to the left of origin', () => {
-            const result = getAirToGroundAngle({ x: 0, y: 0 }, -500, 500, 350, 1000, 10);
+            const result = getAirToGroundAngle({ x: 0, y: 200 }, -500, 700, 350, 1000, 10);
             expect(result.speed).toBeGreaterThan(0);
             expect(result.angles.length).toBe(2);
             expect(result.angles[0]).toBeDefined()
-            //expect(result.angles[1]).toBeCloseTo(5*Math.PI/4,1)
+            expect(result.angles[1]).toBeCloseTo(5*Math.PI/4,1)
             expect(result.angles[0]).toBeCloseTo(Math.PI,1)
             expect(result.angles[1]).toBeDefined()
-            //expect(result.angles[0]).toBeLessThan(result.angles[1]);
+            expect(result.angles[0]).toBeLessThan(result.angles[1]);
         });
 
         it('scales the speed down for close targets and keeps it clamped to a minimum', () => {

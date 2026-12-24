@@ -28,6 +28,7 @@ meter {
     max-width: 95px;
     white-space: nowrap;
     margin-left: auto;
+    font-family: "Courier New";
 }
 
 .button {

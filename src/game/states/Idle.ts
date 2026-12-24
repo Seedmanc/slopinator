@@ -25,7 +25,7 @@ export default abstract class IdleState implements IState<Player> {
     }
 
     static onExit(this: Player) {
-        this.scene.input.keyboard.off('keydown')
+        this.scene.input.keyboard.off('keydown') //the P debug toggle bound to keydown still works
     }
 
 }
