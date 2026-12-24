@@ -12,5 +12,6 @@ export const Balance = {
     AvgShieldSectors: 3,
     MinGlobalSpread: 4,
     MaxWaves: 2,
-    ParTime: 25 //2 waves of 3 sites
+    ParTime: 30, //2 waves of 3 sites
+    ProjSize: 7
 }

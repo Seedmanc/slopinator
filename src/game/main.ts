@@ -9,6 +9,7 @@ import EightDirectionPlugin from "phaser4-rex-plugins/plugins/eightdirection-plu
 import LineProgressCanvasPlugin from 'phaser4-rex-plugins/plugins/lineprogresscanvas-plugin.js';
 import {RunStatsManager} from "../app/RunStatsManager";
 import {Loadout} from "../app/app.component";
+import UIPlugin from "phaser4-rex-plugins/templates/ui/ui-plugin";
 
 
 // Find out more information about the Game Config at:
@@ -40,6 +41,11 @@ export const Config: Phaser.Types.Core.GameConfig = {
         windowEvents: false
     },
     plugins: {
+        scene: [{
+            key: 'rexUI',
+            plugin: UIPlugin,
+            mapping: 'rexUI'
+        }],
         global: [{
             key: 'rexCircularProgressCanvas',
             plugin: CircularProgressCanvasPlugin,

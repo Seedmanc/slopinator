@@ -17,6 +17,7 @@ import {Balance} from "../const/Balance";
 import RoundTo = Phaser.Math.RoundTo;
 import Clamp = Phaser.Math.Clamp;
 import Vector2Like = Phaser.Types.Math.Vector2Like;
+import Zone = Phaser.GameObjects.Zone;
 
 export default class Player extends Phaser.GameObjects.Container {
     batchSize = 1;
@@ -27,7 +28,8 @@ export default class Player extends Phaser.GameObjects.Container {
     #barrel: Phaser.GameObjects.Image;
     #sprite: Phaser.GameObjects.Image;
     #batchPreview: Phaser.GameObjects.Container;
-    #hpView: LineProgressCanvas
+    #hpView: LineProgressCanvas;
+    grazer: Zone;
     readonly #cursorKeys;
     _eightDirection: EightDirection;
     _fireDelayMs = 1000/Balance.FireRate;
@@ -37,6 +39,9 @@ export default class Player extends Phaser.GameObjects.Container {
     _nextFireAt=0;
     get _ammo(): { type: string, color: string } {
         return AFFINITIES[this._ammoIndex];
+    }
+    get isMoving(): boolean {
+        return Object.values(this.#cursorKeys).some(key => key['isDown'])
     }
 
     constructor(public scene: Game, x: number, y: number) {
@@ -57,7 +62,7 @@ export default class Player extends Phaser.GameObjects.Container {
     }
 
     update() {
-        if (Object.values(this.#cursorKeys).some(key => key['isDown']))
+        if (this.isMoving)
             this.updateAim(this.scene.input.activePointer)
     }
 
@@ -104,6 +109,7 @@ export default class Player extends Phaser.GameObjects.Container {
         this.hp -= reaction.BaseDmg;
         this.hp = Clamp(RoundTo(this.hp, -3), 0, 1)
         this.#hpView.setValue(this.hp);
+        EventBus.emit('player:hit')
         this.body.acceleration.copy(reaction.body.velocity).scale(Balance.DmgKickback)
         this.scene.time.delayedCall(Balance.DmgKickback*10,() =>{
             this.body.setAcceleration(0)
@@ -144,6 +150,10 @@ export default class Player extends Phaser.GameObjects.Container {
             valuechangeCallback:null // useless but otherwise TS2769: No overload matches this call.
         })
         this.add(this._cooldown);
+
+        this.grazer = new Zone(this.scene,0,-Balance.ProjSize-2,this.width+Balance.ProjSize*4+4, this.height+Balance.ProjSize)
+        scene.physics.add.existing(this.grazer);
+        this.add(this.grazer)
 
         scene.add.existing(this);
         scene.physics.add.existing(this);

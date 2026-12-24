@@ -17,7 +17,7 @@ export default abstract class Reaction extends Phaser.GameObjects.Text {
          scene.add.existing(this);
          scene.physics.add.existing(this);
 
-         this.body.setCircle(7)
+         this.body.setCircle(Balance.ProjSize)
          this.setScale(1.5 ,1.5)
          this.setOrigin(0.25,0.5);
          this.body.setCollideWorldBounds(true, null, null, true)
@@ -58,11 +58,18 @@ export class Dislike extends Reaction {
     private readonly gravity = 1000;
     protected readonly bgColor = 'magenta'
     protected speed = 350;
+    grazed?: Phaser.Time.TimerEvent;
 
     constructor(scene:Game, x: number, y: number) {
         super(scene, x, y, 'dislike')
         this.body.setCircle(this.body.radius-1)
         this.body.setOffset(4,0)
+    }
+
+    disableBody() {
+        super.disableBody();
+        this.grazed?.remove(false)
+        this.grazed = null;
     }
 
     launch(src: Vector2Like, {x, y}: Vector2Like, high = 0) {

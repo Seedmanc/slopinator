@@ -17,6 +17,8 @@ type GameEvents = {
     "batch:updated": number; //from game to angular
     "scene:ready": Phaser.Scene;
     "player:fire": number;
+    "player:hit": never;
+    "player:grazed": never;
     "site:hit": number;
     "shield:hit": never;
     "shield:gapshot": never;

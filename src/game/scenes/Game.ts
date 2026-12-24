@@ -12,6 +12,7 @@ import {Pooled, randomRound, TPooled} from "../const/core";
 import Shield from "../models/Shield";
 import {Registry} from "../main";
 import {Loadout} from "../../app/app.component";
+import Toast from "phaser4-rex-plugins/templates/ui/toast/Toast";
 
 export class Game extends Scene {
     registry: Registry
@@ -22,6 +23,7 @@ export class Game extends Scene {
     runStats: {waves: number, spread: number};
     private enemies: Group;
     private subs: SubBag;
+    toast: Toast
 
     constructor() {
         super('Game');
@@ -53,11 +55,20 @@ export class Game extends Scene {
             maxSize: this.enemies.maxSize,
             collideWorldBounds: false
         });
+        this.toast = this['rexUI'].add.toast({
+            text: this.add.text(0, 0, '', { fontSize: '16px', color: '#ffffff' }),
+            duration: {
+                in: 0,
+                hold: 400,
+                out: 100
+            }
+        });
 
         this.buildLevel()
         this.addInteractions()
         this.addControls()
         this.addEvents()
+
         this.setGlobalSat(0)
     }
 
@@ -98,6 +109,14 @@ export class Game extends Scene {
             reaction.disableBody();
             plr.liked(reaction)
         });
+        this.physics.add.overlap(this.player.grazer, this.groups.get(Dislike), (grz: GameObjectWithBody , proj: Dislike) => {
+            proj.grazed = this.time.delayedCall( 1000*grz.body.height/proj.body.speed, ()=>{
+                this.toast.setPosition(proj.x,proj.y)
+                this.toast.showMessage('Grazed!')
+            });
+            EventBus.emit('player:grazed')
+        }, (grz, proj: Dislike) => !proj.grazed && this.player.isMoving); //actively avoiding
+
         this.physics.world.on('worldbounds', (body) => {
             if (Pooled.some(type => body.gameObject instanceof type))
                 body.gameObject.disableBody(true, true);
