@@ -15,7 +15,7 @@ import {seconds2time} from "../game/const/core";
 })
 export class AppComponent implements OnDestroy {
     batchSize: number;
-    loadout = {maxBatch: 4}
+    loadout = {maxBatch: 4, hdd: false}
     phaserRef = viewChild.required(PhaserGame);
     debug: boolean;
     Balance = Balance;

@@ -21,7 +21,7 @@ type GameEvents = {
     "player:grazed": never;
     "site:hit": number;
     "shield:hit": never;
-    "shield:gapshot": never;
+    "shield:gapshot": number;
     "spread:changed": number;
     "time:seconds": never;
     "waves:changed": number;

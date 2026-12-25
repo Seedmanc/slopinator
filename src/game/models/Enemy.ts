@@ -54,7 +54,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.setSaturation(this.saturation + matchup.satDelta)
 
         if (this.shield)
-            EventBus.emit('shield:gapshot');
+            EventBus.emit('shield:gapshot', this.shield.sectors.length);
 
         if (this.saturation >= 1) {
             this.inactivate(true)

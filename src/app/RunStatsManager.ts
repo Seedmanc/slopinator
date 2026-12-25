@@ -1,5 +1,6 @@
 import {EventBus, SubBag} from "../game/EventBus";
 import {Injectable} from "@angular/core";
+import {Balance} from "../game/const/Balance";
 
 export type RunSummary = ReturnType<RunStatsManager['getRunSummary']>
 
@@ -33,8 +34,8 @@ export class RunStatsManager {
             if (mismatch === 0)
                 this.s.mastery++;
         })
-        this.subs.on(EventBus,['shield:gapshot'], ()=> {
-            this.s.mastery+= 0.5;
+        this.subs.on(EventBus,['shield:gapshot'], (sectors)=> {
+            this.s.mastery+= 0.2*(sectors-Balance.AvgShieldSectors+2);
         })
         this.subs.on(EventBus,'score:up', (base)=> {
             this.s.score+=base*10;

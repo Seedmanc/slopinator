@@ -38,6 +38,5 @@
   },
     "include": [
         "**/*",
-        "src/game/types.d.ts"
     ]
 }
