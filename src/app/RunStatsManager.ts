@@ -24,9 +24,6 @@ export class RunStatsManager {
         this.subs.on(EventBus,'player:fire', (amt=1)=> {
             this.s.shotsFired += amt;
         })
-        this.subs.on(EventBus,'player:hit', (amt=1)=> {
-            this.s.mastery= Math.max(0, this.s.mastery-0.5);
-        })
         this.subs.on(EventBus,['site:hit', 'shield:hit'], ()=> {
             this.s.shotsLanded++;
         })

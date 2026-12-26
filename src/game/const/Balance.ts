@@ -13,5 +13,6 @@ export const Balance = {
     MinGlobalSpread: 4,
     MaxWaves: 2,
     ParTime: 30, //2 waves of 3 sites
-    ProjSize: 7
+    ProjSize: 7,
+    LikesPerBurst: 6
 }

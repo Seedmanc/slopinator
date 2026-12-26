@@ -3,16 +3,16 @@ import Phaser, {Scene} from 'phaser';
 import Player from "../models/Player";
 import Projectile from "../models/Projectile";
 import Enemy from "../models/Enemy";
-import Reaction, {Dislike, Like} from "../models/Reaction";
-import {AFFINITIES, TAffinity} from "../const/Affinity";
+import {Dislike, Like} from "../models/Reaction";
 import Group = Phaser.Physics.Arcade.Group;
 import GameObjectWithBody = Phaser.Types.Physics.Arcade.GameObjectWithBody;
 import {Balance} from "../const/Balance";
-import {Pooled, randomRound, TPooled} from "../const/core";
+import {Pooled, TPooled} from "../const/core";
 import Shield from "../models/Shield";
 import {Registry} from "../main";
 import {Loadout} from "../../app/app.component";
 import Toast from "phaser4-rex-plugins/templates/ui/toast/Toast";
+import SpawnManager from "../SpawnManager";
 
 export class Game extends Scene {
     registry: Registry
@@ -21,9 +21,10 @@ export class Game extends Scene {
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     shields: Group;
     runStats: {waves: number, spread: number};
-    private enemies: Group;
+    enemies: Group;
     private subs: SubBag;
-    toast: Toast
+    private toast: Toast
+    private spawner: SpawnManager;
 
     constructor() {
         super('Game');
@@ -63,6 +64,7 @@ export class Game extends Scene {
                 out: 100
             }
         });
+        this.spawner = new SpawnManager(this);
 
         this.buildLevel()
         this.addInteractions()
@@ -98,7 +100,7 @@ export class Game extends Scene {
         this.physics.add.existing(enemyZone, true);
         this.physics.add.collider(this.enemies, enemyZone);
 
-        this.spawnWave(true)
+        this.spawner.spawnWave(true)
     }
     private addInteractions() {
         this.physics.add.collider(this.player, this.groups.get(Dislike), (plr:Player, reaction:Dislike) => {
@@ -113,9 +115,9 @@ export class Game extends Scene {
             proj.grazed = this.time.delayedCall( 1000*grz.body.height/proj.body.speed, ()=>{
                 this.toast.setPosition(proj.x,proj.y)
                 this.toast.showMessage('Grazed!')
+                EventBus.emit('player:grazed')
             });
-            EventBus.emit('player:grazed')
-        }, (grz, proj: Dislike) => !proj.grazed && this.player.isMoving); //actively avoiding
+        }, (grz, proj: Dislike) => !proj.grazed && this.player.isMoving); //only actively avoiding is rewarded
 
         this.physics.world.on('worldbounds', (body) => {
             if (Pooled.some(type => body.gameObject instanceof type))
@@ -129,7 +131,7 @@ export class Game extends Scene {
 
         this.physics.add.overlap(this.enemies, this.groups.get(Projectile), (enemy:Enemy, proj:Projectile) => {
             const mismatchMul = enemy.hit(proj)
-            this.spawnReactions(mismatchMul, enemy,proj)
+            this.spawner.spawnReactions(mismatchMul, enemy, proj)
             EventBus.emit('site:hit', mismatchMul);
             proj.disableBody(true, true);
         }, (e: Enemy) => e.active)
@@ -148,9 +150,11 @@ export class Game extends Scene {
     }
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
-        this.subs.on(EventBus,'site:finished', ({good, volume}) => { // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
-            if (good)
+        this.subs.on(EventBus,'site:finished', ({good, volume, site}) => { // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
+            if (good) {
                 this.setGlobalSat(this.runStats.spread + volume);
+                this.spawner.spawnLikesBurst(site, volume)
+            }
 
             if (this.enemies.countActive() == 0) {
                 if (this.runStats.waves >= Balance.MaxWaves || this.runStats.spread >= Balance.MinGlobalSpread) {
@@ -160,7 +164,7 @@ export class Game extends Scene {
                         this.changeScene('GameOver', this.runStats.spread < Balance.MinGlobalSpread)
                     }, 1000 / Balance.Speed)
                 } else
-                    this.spawnWave()
+                    this.spawner.spawnWave()
             }
         });
         this.time.addEvent({
@@ -179,38 +183,6 @@ export class Game extends Scene {
     private setGlobalSat(value: number) {
         this.runStats.spread = value;
         EventBus.emit('spread:changed', value);
-    }
-
-    private spawnReactions(failProb: number, src: Enemy, proj: Projectile) {
-        const isGood = Phaser.Math.RND.frac() >= failProb;
-        const reactCnt = randomRound(isGood, Phaser.Math.RND.frac(), src.alertness, AFFINITIES[src.affinity]['reactivity'], AFFINITIES[proj.affinity]['reactivity'])
-        const type = isGood ? Like : Dislike;
-
-        for(let i=0; i<reactCnt; i++) {
-            this.time.delayedCall(Balance.ReactDelay * i, () => {
-                if (!src?.body)
-                    return;
-                const reaction = <Reaction>this.groups.get(type).get()
-                if (!reaction && this.physics.world.drawDebug)
-                    console.warn(type, this.groups.get(type).countActive(), 'not enough');
-                reaction?.launch(src.body.center, this.player.body.center, 1 - i%2)
-            })
-        }
-    }
-
-    private spawnWave(first?:boolean) {
-        this.time.delayedCall(250, () => this.enemies.clear(true,true))
-        this.time.delayedCall(500, () => {
-            this.runStats.waves++
-            EventBus.emit('waves:changed',this.runStats.waves)
-            AFFINITIES.forEach((_, i: TAffinity) => {
-                const enemy = new Enemy(this, this.scale.width / 4 * (i + 1), this.scale.height * 0.25,
-                    first ? i : <TAffinity>Phaser.Math.RND.between(0,AFFINITIES.length-1))
-                this.enemies.add(enemy);
-                if (Phaser.Math.RND.frac()< 0.2 * this.runStats.waves)
-                    enemy.addShield()
-            })
-        })
     }
 
     changeScene(which = 'GameOver', lost: boolean) {

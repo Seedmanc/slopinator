@@ -1,6 +1,6 @@
 import { Events } from 'phaser';
 import EventEmitter = Phaser.Events.EventEmitter;
-import {RunSummary} from "../app/RunStatsManager";
+import Enemy from "./models/Enemy";
 
 interface EvtEmitter extends EventEmitter {
     on<K extends keyof GameEvents>(event: K, fn: (p?: GameEvents[K]) => void, context?: any): this;
@@ -11,7 +11,7 @@ interface EvtEmitter extends EventEmitter {
 export const EventBus: EvtEmitter = new Events.EventEmitter();
 
 type GameEvents = {
-    "site:finished": { good: boolean, volume: number };
+    "site:finished": { good: boolean, volume: number, site: Enemy };
     "score:up": number;
     "batch:change": number; // from angular to game
     "batch:updated": number; //from game to angular

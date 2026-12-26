@@ -74,7 +74,7 @@ export default class Enemy extends Phaser.GameObjects.Container {
             this.banned.setOrigin(0.5,0.4)
             this.add(this.banned)
         }
-        EventBus.emit('site:finished', {good, volume: this.saturation})
+        EventBus.emit('site:finished', {good, volume: this.saturation, site: this})
     }
 
     setSaturation(value: number) {

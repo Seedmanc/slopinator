@@ -47,9 +47,12 @@ export class Like extends Reaction {
         this.body.setCircle(this.body.radius+1)
         this.body.setOffset(2,-1)
     }
-    launch(src: Vector2Like) {
+    launch(src: Vector2Like, {x, y}: Vector2Like, targeted: number) {
+        const direction = targeted ? 90 : Phaser.Math.RadToDeg(Phaser.Math.Angle.Between(src.x,src.y, x,y));
+        const spread = targeted ? 60 : 45;
         this.enableBody(src)
-        this.scene.physics.velocityFromAngle(Phaser.Math.RND.between(30, 150), this.speed, this.body.velocity) //arc 120 to bottom
+        this.scene.physics.velocityFromAngle(Phaser.Math.Clamp(Phaser.Math.RND.between(direction-spread, direction+spread), 15,180-15),
+            this.speed, this.body.velocity)
     }
 }
 

@@ -2,8 +2,8 @@
     <div>
         <div class="meter-container">AI spread:
             <meter [value]="statsMgr.s.spread" [max]="Balance.MinGlobalSpread"></meter> <!--TODO optimum?-->
-            <span class="stats" [style.color]="statsMgr.s.seconds > Balance.ParTime ? 'white':'green'">{{s2t(statsMgr.s.seconds)}}/{{s2t(Balance.ParTime)}}<br>
-                <span [style.color]="statsMgr.getRunSummary().waves == Balance.MaxWaves ? 'red':'white'">{{statsMgr.getRunSummary().waves}}/{{Balance.MaxWaves}} waves</span></span>
+            <span class="stats" [style.color]="statsMgr.s.seconds > Balance.ParTime ? 'white':'lime'">{{s2t(statsMgr.s.seconds)}}/{{s2t(Balance.ParTime)}}<br>
+                <span [style.color]="statsMgr.getRunSummary().waves == Balance.MaxWaves ? 'orange':'white'">{{statsMgr.getRunSummary().waves}}/{{Balance.MaxWaves}} waves</span></span>
         </div>
         <phaser-game [loadout]="loadout"/>
     </div>
