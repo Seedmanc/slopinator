@@ -4,6 +4,8 @@ import Projectile from "../models/Projectile";
 import {Dislike, Like} from "../models/Reaction";
 import {Balance} from "./Balance";
 import Vector2Like = Phaser.Types.Math.Vector2Like;
+import UIPlugin from "phaser4-rex-plugins/templates/ui/ui-plugin";
+import LineProgressCanvas = UIPlugin.LineProgressCanvas;
 
 export const Pooled = [Projectile, Dislike, Like];
 export type TPooled = typeof Pooled[number];
@@ -73,4 +75,9 @@ export function seconds2time(seconds: number = 0): string {
     const m = Math.floor(seconds / 60);
     const s = String(seconds % 60).padStart(2, '0');
     return (m != 0 ? `${m}m` : '') + `${s}s`
+}
+export function makeBar(scene, x,y, w,h, val, clr: string,trkclr=clr): LineProgressCanvas  {
+    return scene.add['rexLineProgressCanvas'](x, y, w,h, clr, val, {
+        trackColor: '#000000', trackStrokeColor: trkclr //, valuechangeCallback:nullvaluechangeCallback is useless but w/o it I get TS2345
+    });
 }

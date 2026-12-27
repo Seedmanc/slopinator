@@ -18,6 +18,7 @@ type GameEvents = {
     "scene:ready": Phaser.Scene;
     "player:fire": number;
     "player:hit": never;
+    "player:dead": never;
     "player:grazed": never;
     "site:hit": number;
     "shield:hit": never;

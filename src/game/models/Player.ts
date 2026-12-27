@@ -18,6 +18,7 @@ import RoundTo = Phaser.Math.RoundTo;
 import Clamp = Phaser.Math.Clamp;
 import Vector2Like = Phaser.Types.Math.Vector2Like;
 import Zone = Phaser.GameObjects.Zone;
+import {makeBar} from "../const/core";
 
 export default class Player extends Phaser.GameObjects.Container {
     batchSize = 1;
@@ -114,7 +115,7 @@ export default class Player extends Phaser.GameObjects.Container {
         this.scene.time.delayedCall(Balance.DmgKickback*10,() =>{
             this.body.setAcceleration(0)
             if (this.hp<=0) {
-                this.scene.changeScene('GameOver', true)
+                EventBus.emit('player:dead')
             }
         })
     }
@@ -138,9 +139,7 @@ export default class Player extends Phaser.GameObjects.Container {
         this.add(this.#batchPreview);
         this.updateBatch()
 
-        this.#hpView = scene.add['rexLineProgressCanvas'](0, 20, this.width, 9, 'blue', this.hp, {
-            trackColor: '#000000', trackStrokeColor: 'cyan', valuechangeCallback:null //valuechangeCallback is useless but w/o it I get TS2345
-        });
+        this.#hpView = makeBar(this.scene, 0,20, this.width,9, this.hp, 'orange','red');
         this.add(this.#hpView)
 
         this._cooldown = this.scene.add['rexCircularProgressCanvas']({

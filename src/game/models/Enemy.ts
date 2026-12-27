@@ -6,7 +6,7 @@ import UIPlugin from "phaser4-rex-plugins/templates/ui/ui-plugin";
 import LineProgressCanvas = UIPlugin.LineProgressCanvas;
 import {AFFINITIES, TAffinity} from "../const/Affinity";
 import {EventBus} from "../EventBus";
-import {Matchup} from "../const/core";
+import {makeBar, Matchup} from "../const/core";
 import Shield from "./Shield";
 import {Balance} from "../const/Balance";
 
@@ -32,12 +32,8 @@ export default class Enemy extends Phaser.GameObjects.Container {
         this.add(this.image)
 
         const color = AFFINITIES[affinity].color;
-        this.satView = scene.add['rexLineProgressCanvas'](0, 0, 50, 10, color, 0, {
-            trackColor: '#000000', trackStrokeColor: color, valuechangeCallback:null //valuechangeCallback is useless but w/o it I get TS2345
-        });
-        this.alertView = scene.add['rexLineProgressCanvas'](0, 15, 50, 10, 'white', 0, {
-            trackColor: '#000000', trackStrokeColor: 'white', valuechangeCallback:null
-        });
+        this.satView = makeBar(scene, 0,0, 50,10, 0, color)
+        this.alertView = makeBar(scene, 0,15, 50,10, 0, 'brown')
         this.add(this.satView);
         this.add(this.alertView);
 

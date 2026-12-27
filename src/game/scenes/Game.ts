@@ -76,7 +76,7 @@ export class Game extends Scene {
         this.player.update()
     }
 
-    private group<T extends GameObjectWithBody>(type:TPooled) {
+    private group(type:TPooled) {
         const group = this.physics.add.group({
             allowGravity:  true,
             classType: type,
@@ -147,7 +147,7 @@ export class Game extends Scene {
     }
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
-
+        EventBus.once('player:dead', () => this.changeScene('GameOver', true))
         this.time.addEvent({
             delay: 1000,
             loop: true,
