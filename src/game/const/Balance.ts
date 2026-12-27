@@ -1,4 +1,4 @@
-export const Balance = {
+export const Balance = Object.freeze({
     Speed: 1,
     Damage: 0.1,
     FireRate: 2,
@@ -14,5 +14,5 @@ export const Balance = {
     MaxWaves: 2,
     ParTime: 30, //2 waves of 3 sites
     ProjSize: 7,
-    LikesPerBurst: 6
-}
+    LikesPerBurst: 5
+})

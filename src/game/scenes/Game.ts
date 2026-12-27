@@ -13,6 +13,7 @@ import {Registry} from "../main";
 import {Loadout} from "../../app/app.component";
 import Toast from "phaser4-rex-plugins/templates/ui/toast/Toast";
 import SpawnManager from "../SpawnManager";
+import RunDirector from "../RunDirector";
 
 export class Game extends Scene {
     registry: Registry
@@ -20,9 +21,9 @@ export class Game extends Scene {
     loadout: Loadout;
     groups = new Map<TPooled, Phaser.Physics.Arcade.Group>();
     shields: Group;
-    runStats: {waves: number, spread: number};
     enemies: Group;
-    private subs: SubBag;
+    director: RunDirector;
+    subs: SubBag;
     private toast: Toast
     private spawner: SpawnManager;
 
@@ -37,11 +38,6 @@ export class Game extends Scene {
         this.tweens.timeScale = Balance.Speed;
         this.physics.world.timeScale = 1/Balance.Speed  //correct syntax
         this.subs = new SubBag()
-
-        this.runStats = {
-            waves: 0,
-            spread: 0
-        }
 
         Pooled.forEach(T => this.group(T));
         this.enemies = this.physics.add.group({
@@ -71,7 +67,8 @@ export class Game extends Scene {
         this.addControls()
         this.addEvents()
 
-        this.setGlobalSat(0)
+        this.director = new RunDirector(this, this.spawner);
+        this.director.start()
     }
 
     update() {
@@ -150,23 +147,7 @@ export class Game extends Scene {
     }
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
-        this.subs.on(EventBus,'site:finished', ({good, volume, site}) => { // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
-            if (good) {
-                this.setGlobalSat(this.runStats.spread + volume);
-                this.spawner.spawnLikesBurst(site, volume)
-            }
 
-            if (this.enemies.countActive() == 0) {
-                if (this.runStats.waves >= Balance.MaxWaves || this.runStats.spread >= Balance.MinGlobalSpread) {
-                    this.scene.pause()
-                    window.setTimeout(() => { //can't use scene.time because it's paused
-                        this.scene.stop()
-                        this.changeScene('GameOver', this.runStats.spread < Balance.MinGlobalSpread)
-                    }, 1000 / Balance.Speed)
-                } else
-                    this.spawner.spawnWave()
-            }
-        });
         this.time.addEvent({
             delay: 1000,
             loop: true,
@@ -178,11 +159,6 @@ export class Game extends Scene {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.subs.clear()
         });
-    }
-
-    private setGlobalSat(value: number) {
-        this.runStats.spread = value;
-        EventBus.emit('spread:changed', value);
     }
 
     changeScene(which = 'GameOver', lost: boolean) {
