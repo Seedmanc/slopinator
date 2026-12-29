@@ -38,6 +38,8 @@ export default class SpawnManager {
 
         for(let i=0; i<reactCnt; i++) {
             this.scene.time.delayedCall(Balance.ReactDelay * i, () => {
+                if (!src?.body)
+                    return;
                 const reaction = <Reaction>this.scene.groups.get(type).get()
                 if (!reaction && this.scene.physics.world.drawDebug)
                     console.warn(type, this.scene.groups.get(type).countActive(), 'not enough');

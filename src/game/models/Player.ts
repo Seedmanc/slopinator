@@ -126,7 +126,7 @@ export default class Player extends Phaser.GameObjects.Container {
             this.hp = Clamp(RoundTo(this.hp, -3), 0, 1)
             this.#hpView.setValue(this.hp);
         } else
-            EventBus.emit('score:up', reaction.BaseDmg)
+            EventBus.emit('score:up', reaction)
     }
 
     private addParts(scene: Game) {

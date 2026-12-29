@@ -11,11 +11,12 @@ export class RunStatsManager {
     s = {
         shotsFired: 0,
         shotsLanded: 0,
-        score: 0,
+        donations: 0,
         mastery: 0,
         seconds: 0,
         spread: 0,
-        waves: 0
+        waves: 0,
+        bills: 0
     }
     private subs: SubBag;
 
@@ -23,6 +24,7 @@ export class RunStatsManager {
         this.subs = new SubBag() // not even sure I need them cleared if this is a singleton
         this.subs.on(EventBus,'player:fire', (amt=1)=> {
             this.s.shotsFired += amt;
+            this.s.bills+=Math.sqrt(amt/2)
         })
         this.subs.on(EventBus,['site:hit', 'shield:hit'], ()=> {
             this.s.shotsLanded++;
@@ -34,8 +36,8 @@ export class RunStatsManager {
         this.subs.on(EventBus,['shield:gapshot'], (sectors)=> {
             this.s.mastery+= 0.2*(sectors-Balance.AvgShieldSectors+2);
         })
-        this.subs.on(EventBus,'score:up', (base)=> {
-            this.s.score+=base*10;
+        this.subs.on(EventBus,'score:up', ()=> {
+            this.s.donations++;
         })
         this.subs.on(EventBus,'time:seconds', ()=> {
             this.s.seconds++;
@@ -54,6 +56,9 @@ export class RunStatsManager {
     get accuracy(): number {
         return this.s.shotsFired && Math.round(100*this.s.shotsLanded/this.s.shotsFired);
     }
+    get earnings(): number {
+        return Math.max(0, Math.round(this.s.donations - this.s.bills));
+    }
 
     reset() {
         Object.keys(this.s).forEach(k => {
@@ -65,11 +70,13 @@ export class RunStatsManager {
     getRunSummary(lost?: boolean) {
         return {
             accuracy: this.accuracy,
-            score: this.s.score,
-            mastery: this.s.mastery,
+            donations: this.s.donations,
+            bills: Math.round(this.s.bills),
+            mastery: Math.round(this.s.mastery),
             lost,
             waves: this.s.waves,
-            spread: this.s.spread
+            spread: this.s.spread,
+            earnings: this.earnings
         }
     }
 }

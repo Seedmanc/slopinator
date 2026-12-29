@@ -17,7 +17,8 @@ export default class RunDirector {
         this.subs.on(EventBus,'site:finished', ({good, volume, site}) => { // TODO consider whether we can predict the last wave won't be enough to meet spread reqs and gameover sooner
             if (good) {
                 this.setGlobalSpread(this.runStats.spread + volume);
-                this.spawner.spawnLikesBurst(site, volume)
+                if (!(this.scene.enemies.countActive()==0 && this.runStats.waves >= Balance.MaxWaves)) //no time to catch last burst when run's ending
+                    this.spawner.spawnLikesBurst(site, volume)
             }
 
             if (this.scene.enemies.countActive() == 0) {

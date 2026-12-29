@@ -11,9 +11,9 @@ import {Pooled, TPooled} from "../const/core";
 import Shield from "../models/Shield";
 import {Registry} from "../main";
 import {Loadout} from "../../app/app.component";
-import Toast from "phaser4-rex-plugins/templates/ui/toast/Toast";
 import SpawnManager from "../SpawnManager";
 import RunDirector from "../RunDirector";
+import UI from "../UI";
 
 export class Game extends Scene {
     registry: Registry
@@ -24,7 +24,7 @@ export class Game extends Scene {
     enemies: Group;
     director: RunDirector;
     subs: SubBag;
-    private toast: Toast
+    private ui: UI;
     private spawner: SpawnManager;
 
     constructor() {
@@ -52,15 +52,8 @@ export class Game extends Scene {
             maxSize: this.enemies.maxSize,
             collideWorldBounds: false
         });
-        this.toast = this['rexUI'].add.toast({
-            text: this.add.text(0, 0, '', { fontSize: '16px', color: '#ffffff' }),
-            duration: {
-                in: 0,
-                hold: 400,
-                out: 100
-            }
-        });
         this.spawner = new SpawnManager(this);
+        this.ui = new UI(this)
 
         this.buildLevel()
         this.addInteractions()
@@ -89,13 +82,13 @@ export class Game extends Scene {
     private buildLevel() {
         this.player = new Player(this, this.scale.width / 2, this.scale.height * 0.75);
 
-        const playerZone = this.add.zone(0, 0, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
-        this.physics.add.existing(playerZone, true);
-        this.physics.add.collider(this.player, playerZone, null,() => !this.physics.world.drawDebug);
-
-        const enemyZone = this.add.zone(0, this.scale.height / 2, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
+        const enemyZone = this.add.zone(0, 0, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
         this.physics.add.existing(enemyZone, true);
-        this.physics.add.collider(this.enemies, enemyZone);
+        this.physics.add.collider(this.player, enemyZone, null,() => !this.physics.world.drawDebug);
+
+        const playerZone = this.add.zone(0, this.scale.height / 2, this.scale.width, this.scale.height / 2).setOrigin(0, 0);
+        this.physics.add.existing(playerZone, true);
+        this.physics.add.collider(this.enemies, playerZone);
 
         this.spawner.spawnWave(true)
     }
@@ -109,12 +102,8 @@ export class Game extends Scene {
             plr.liked(reaction)
         });
         this.physics.add.overlap(this.player.grazer, this.groups.get(Dislike), (grz: GameObjectWithBody , proj: Dislike) => {
-            proj.grazed = this.time.delayedCall( 1000*grz.body.height/proj.body.speed, ()=>{
-                this.toast.setPosition(proj.x,proj.y)
-                this.toast.showMessage('Grazed!')
-                EventBus.emit('player:grazed')
-            });
-        }, (grz, proj: Dislike) => !proj.grazed && this.player.isMoving); //only actively avoiding is rewarded
+            proj.grazed = this.time.delayedCall(2000*(grz.body.height-this.player.body.height)/proj.body.speed, ()=> EventBus.emit('player:grazed', proj));
+        }, (grz, proj: Dislike) => !proj.grazed && (this.player.isMoving || this.physics.world.drawDebug)); // should I stick this logic into Player?
 
         this.physics.world.on('worldbounds', (body) => {
             if (Pooled.some(type => body.gameObject instanceof type))
@@ -147,7 +136,7 @@ export class Game extends Scene {
     }
     private addEvents() {
         this.subs.on(EventBus,'batch:change', this.player.updateBatch, this.player);
-        EventBus.once('player:dead', () => this.changeScene('GameOver', true))
+        this.subs.on(EventBus,'player:dead', () => this.changeScene('GameOver', true))
         this.time.addEvent({
             delay: 1000,
             loop: true,
