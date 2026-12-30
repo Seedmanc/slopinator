@@ -24,33 +24,33 @@ The player's goal is to saturate sites with AI-generated images until they're ov
 
 1. Player at the bottom of screen, at the top there are several live "website platform" targets at once. Player's HP is named "Ego".
 2. Each site requires a matching ammo/model type to saturate efficiently; wrong type  = slow/no progress + a retaliation "dislike" burst, filling alertness meter. Completing  alertness spawns moderation shield around site, resetting alertness.
-3. Sites shoot back — bad reactions to dodge, good reactions (e.g. "likes") to  collect as a resource (healing, when hp=100% extra likes convert to XP), incentivizing risk.
+3. Sites shoot back — bad reactions to dodge, good reactions (e.g. "likes") to  collect (healing, when hp=100% extra likes convert to resource), incentivizing risk.
 4. Some sites are shielded by a rotating defense ring with gaps (representing  moderation team shifts) — the player must aim through the gaps, forcing movement  and timing rather than static fire. Hitting the shield raises alertness again, at 100% it launches a homing captcha projectile at the player forcing it to solve it, wasting time and locking controls. Failing captcha 3 times bans you from that website, rendering it invulnerable to further attacks.
 5. A global "AI acceptance/outrage" meter rises as sites are saturated. Crossing a threshold unlocks a capstone boss encounter.
-6. (undecided) At any point past a certain threshold, the player can **extract** (bank progress and  end the run safely) or **push toward the boss** for a much larger payout at real risk.
+6. (undecided) At a point past a certain threshold, the player can **extract** (bank progress and  end the run safely) or **push toward the boss** for a much larger payout at real risk.
 7. Between runs: spend earned currencies on persistent upgrades; configure a pre-run loadout within a shared resource budget (webui-themed settings like batch size, overclocking, etc. that cost VRAM and PSU wattage).
-8. Two resources, money and XP, first is spent on hardware upgrades like getting a better GPU, second on software and skills like installing flash attention. Need to decide how each is earned (reward good aiming and proper model choices with XP, reward what with money, boss fights maybe or general accuracy). Maybe make money only earnable by beating bosses.
-
+8. Two resources, money and XP, first is spent on hardware upgrades like getting a better GPU, second on software and skills like installing flash attention. Need to decide how each is earned (reward good aiming and proper model choices with XP, reward what with money, boss fights maybe or general accuracy/likes overflow). Most money only earnable by beating bosses.
+During a run shotting costs a tiny amount of money (electricity bills), subtracting from earns of that run, also maybe enable ongoing time cost of money past par time to punish turtling.
 ---
 
 ## 4. Core Mechanics
 
 ### 4.1 Ammo / Model Matching
 - Ammo types represent image-generation models (e.g. Realistic, Anime, Base model).
-- Each platform is more vulnerable to one type; correct ammo saturates fast, wrong  ammo saturates none and triggers negative reaction, raising alertness. Base does a bit of both as a middle ground.
+- Each platform is more vulnerable to one type; correct ammo saturates fast, wrong ammo saturates none and triggers negative reaction, raising alertness. Base does a bit of both as a middle ground.
 - Switching ammo types has a time cost (cooldown), so switching is a real decision, not  a free reflex — this cost is the central tension of the moment-to-moment loop. Upgrade from HDD to SSD to speed up switching. When still on HDD, make movement jerky and stuttering during switching, representing HDD stutters on Windows.
-- Can choose batch size from 1 to 4, representing the amount of shots fired simultaneously. Larger batch size reduces fire rate but overall DPS increases given the amount of projectiles. Poorly aimed potshots are risky. Max batch should be limited by VRAM resource.
+- Can choose batch size from 1 to 4, representing the amount of shots fired simultaneously. Larger batch size reduces fire rate but overall DPS increases given the amount of projectiles. Poorly aimed potshots are risky. Max batch should be limited by VRAM resource, maybe lock 4 behind an upgrade, while 3 is least accurate due to wide spread in a row (2 and 4 shoot pairs of 2, 3 shoots 3 at once matching WebUI batch layout).
 
 ### 4.2 Site / Targets
 - Multiple sites live on the map simultaneously — pressure comes from triage (dividing attention across several sources).
 - Rotating shields with gaps on some sites, representing moderation coverage, forcing repositioning to land shots.
-- Saturating a target removes it (with a reward burst) rather than ending the run —  the run continues fluidly into the next wave until the global meter meets threshold.
+- Saturating a target removes it (with a reward burst depending on alertness) rather than ending the run —  the run continues   into the next wave until the global meter meets threshold.
 - (undecided) Over time, more sites spawn/escalate (the content "goes viral"), acting as the run's natural difficulty/pressure ramp? Need to think of alternatives.
 - if not enough global outrage is achieved with current wave (poor performance of player/bans), another is spawned until there is enoughm increasing overall run time and decreasing speed rewards. Maybe add a hard limit on maximum waves to punish for getting banned too much? Need to tune it so that the extra scores earned from extra waves don't motivate players to get banned more to produce more waves.
 
 ### 4.3 Reactions & Enemies
-- Bad reactions: projectiles from sites, must be dodged, damage player's ego. Fly in a ballistic trajectory aiming at player.
-- Good reactions ("likes"): a collectible resource that spawns in reaction to properly chosen model shots, heal player, gain score. Fly in random directions towards the bottom, requiring active collecting.
+- Bad reactions: projectiles from sites, must be dodged, damage player's ego. Fly in a ballistic trajectory aiming at player. Grazing them earns a bit of XP.
+- Good reactions ("likes"): a collectible resource that spawns in reaction to properly chosen model shots, heal player, gain score/money. Fly in random directions towards the bottom or player, requiring active collecting.
 - Hitting the moderation shield too often makes it send a homing "captcha" projectile that upon hitting the player forces it to solve a minigame, wasting time. Repeated fails at solving "bans" the player from attacking that website, reducing maximum total score. Maybe add unlockable countermeasures to be launched to avoid captcha projectile (reference the meme "i'm behind 7 proxies")
 
 ### (undecided) 4.4 Run Ending — Escalation & Extraction
@@ -83,8 +83,8 @@ A capstone encounter representing an anti-AI artist/community, structurally diff
 ## 6. Economy & Progression
 
 ### 6.1 Two Currencies
-- **Money (throughput-based or only from bosses?):** earned from volume — total output, sites saturated (TBD, since a finished run would always yield a fixed amount of money under these conditions, so long as no bans were earned?). Funds **hardware** upgrades (GPU speed, storage type affecting model-switch time, PSU, ISP upgrade for faster bullet travel speed).
-- **XP / software points (skill-based):** earned from precision moments — clean shield-gap shots, correct ammo calls, clean vacuum captures, near-hit dodges (grazing like touhou). Funds **software**  upgrades (e.g. Flash Attention — faster shooting/training), skills like countering common insults/dislikes and throwing off captcha. Should maybe add a minigame when enabling flash attention to reflect on the hoops you have to go through to compile it yourself.
+- **Money (likes based or only from bosses?):**. Funds **hardware** upgrades (GPU speed, storage type affecting model-switch time, PSU, ISP upgrade for faster bullet travel speed).
+- **XP / software points (skill-based):** earned from precision moments —   shield-gap shots, correct ammo calls, clean vacuum captures, near-hit dodges (grazing like touhou). Funds **software**  upgrades (e.g. Flash Attention — faster shooting/training), skills like countering common insults/dislikes and throwing off captcha. Should maybe add a minigame when enabling flash attention to reflect on the hoops you have to go through to compile it yourself.
 - Rationale: sourcing the two currencies from genuinely different play behaviors (not just recoloring the same drop) creates two viable playstyles — high-volume vs. high-precision — rather than one dominant strategy.
 - (undecided) Hardware purchases should, where possible, unlock new *loadout options* rather than only passive stat bumps, so shop progression expands run-build diversity instead of running on a parallel track.
 
@@ -96,7 +96,7 @@ A capstone encounter representing an anti-AI artist/community, structurally diff
 
 ## 7. Technical Architecture Principles
 
-- **Engine split:**  Phaser 4 for in-run gameplay (canvas, physics, sprites); angular DOM overlays for meta screens (menu, shop, loadout, settings). Should I delegate everything UI-related to Angular and avoid using phaser for it at all? Feels counterintuitive.
+- **Engine split:**  Phaser 4 for in-run gameplay (canvas, physics, sprites); angular DOM overlays for meta screens (menu, shop, loadout, settings).  
 - **Config-driven content:** ammo types, site types, and (later) upgrades are data tables, not hardcoded per-class logic — adding content means adding a row, not new code. Currently only 3 types + lora for artist.
 - **Event-driven decoupling:** entities emit events (e.g. `site:saturated`, `bomb:detonated`) rather than calling into each other directly; a scene-level listener wires effects. Keeps entity classes ignorant of each other.
 - **State machines**  for anything with distinct behavior modes — enemy AI, and especially the boss's phases and player ranged/vacuum/trained-strike cycle — instead of scattered conditionals.
